@@ -1,0 +1,2304 @@
+0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr. Green — AI Eco Companion & Waste Sorter</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            eco: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Animations & Game Effects */
+    @keyframes floatMascot {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes waveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-18deg); }
+    }
+    @keyframes waveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+    @keyframes driftLeafA {
+      0% { transform: translate(-10vw, -10vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.7; }
+      100% { transform: translate(105vw, 105vh) rotate(360deg); opacity: 0; }
+    }
+    @keyframes driftLeafB {
+      0% { transform: translate(105vw, -5vh) rotate(20deg); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.55; }
+      100% { transform: translate(-10vw, 95vh) rotate(-320deg); opacity: 0; }
+    }
+    @keyframes scanLaser {
+      0% { top: 8%; }
+      50% { top: 88%; }
+      100% { top: 8%; }
+    }
+    @keyframes popIn {
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 25px rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 42px rgba(251, 191, 36, 0.85); }
+    }
+
+    .animate-mascot { animation: floatMascot 3.4s ease-in-out infinite; }
+    .arm-left { transform-origin: 36px 118px; animation: waveLeft 2.4s ease-in-out infinite; }
+    .arm-right { transform-origin: 164px 118px; animation: waveRight 2.4s ease-in-out infinite 0.3s; }
+    .mascot-eyes { transform-origin: 100px 94px; animation: blinkEyes 4.5s infinite; }
+    .leaf-drift-1 { animation: driftLeafA 15s linear infinite; }
+    .leaf-drift-2 { animation: driftLeafB 19s linear infinite 2s; }
+    .leaf-drift-3 { animation: driftLeafA 17s linear infinite 7s; }
+    .animate-laser { animation: scanLaser 2.2s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .btn-glow { animation: pulseGlow 2.5s infinite; }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#f1f8f4] text-slate-800 font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950 overflow-x-hidden">
+
+  <!-- ======================================================================
+       1. ANIMATED INTRO SPLASH SCREEN
+       ====================================================================== -->
+  <section id="intro-splash" class="fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white flex flex-col items-center justify-center p-6 overflow-hidden transition-all duration-700">
+    <!-- Ambient radial glows -->
+    <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Drifting animated leaves -->
+    <div class="fixed top-0 left-0 text-3xl pointer-events-none leaf-drift-1">🍃</div>
+    <div class="fixed top-10 right-0 text-2xl pointer-events-none leaf-drift-2">🌿</div>
+    <div class="fixed top-1/3 left-0 text-2xl pointer-events-none leaf-drift-3">🌱</div>
+
+    <div class="max-w-md w-full flex flex-col items-center text-center z-10 space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-800/80 border border-emerald-400/30 text-emerald-200 text-xs font-bold tracking-wider uppercase shadow-lg">
+        <span>✨ AI-Powered Eco Companion</span>
+      </div>
+
+      <!-- Custom SVG Mr. Green Mascot with Blinking Eyes & Waving Arms -->
+      <div class="relative w-44 h-44 flex items-center justify-center animate-mascot">
+        <div class="absolute inset-0 bg-emerald-400/30 rounded-full blur-2xl scale-110"></div>
+        <svg viewBox="0 0 200 200" class="w-full h-full relative z-10 drop-shadow-2xl">
+          <defs>
+            <linearGradient id="splashBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="55%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#047857" />
+            </linearGradient>
+            <linearGradient id="splashBellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0.15" />
+            </linearGradient>
+          </defs>
+
+          <!-- Sprout Stem & Leaves -->
+          <path d="M100 48 C100 28, 95 18, 98 12" stroke="#15803d" stroke-width="6" stroke-linecap="round" fill="none" />
+          <path d="M98 22 C74 7, 54 19, 67 35 C77 44, 92 32, 98 22 Z" fill="#22c55e" stroke="#15803d" stroke-width="3" />
+          <path d="M99 18 C123 2, 146 14, 133 30 C123 40, 106 28, 99 18 Z" fill="#4ade80" stroke="#15803d" stroke-width="3" />
+
+          <!-- Waving Leaf Arms -->
+          <path class="arm-left" d="M36 118 C12 102, 8 124, 30 134" fill="#10b981" stroke="#065f46" stroke-width="4" stroke-linecap="round" />
+          <path class="arm-right" d="M164 118 C188 102, 192 124, 170 134" fill="#10b981" stroke="#065f46" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Droplet / Leaf Body -->
+          <path d="M100 42 C148 42, 174 84, 168 130 C162 168, 134 184, 100 184 C66 184, 38 168, 32 130 C26 84, 52 42, 100 42 Z"
+                fill="url(#splashBodyGrad)" stroke="#065f46" stroke-width="4" />
+          <ellipse cx="100" cy="128" rx="46" ry="38" fill="url(#splashBellyGrad)" />
+
+          <!-- Rosy Cheeks -->
+          <ellipse cx="64" cy="112" rx="10" ry="6" fill="#fb7185" opacity="0.7" />
+          <ellipse cx="136" cy="112" rx="10" ry="6" fill="#fb7185" opacity="0.7" />
+
+          <!-- Blinking Eyes -->
+          <g class="mascot-eyes">
+            <circle cx="76" cy="94" r="9.5" fill="#064e3b" />
+            <circle cx="79" cy="90" r="3.8" fill="#ffffff" />
+            <circle cx="73" cy="97" r="1.8" fill="#ffffff" />
+            <circle cx="124" cy="94" r="9.5" fill="#064e3b" />
+            <circle cx="127" cy="90" r="3.8" fill="#ffffff" />
+            <circle cx="121" cy="97" r="1.8" fill="#ffffff" />
+          </g>
+
+          <!-- Cheerful Smile -->
+          <path d="M84 113 Q100 132 116 113 Z" fill="#064e3b" stroke="#064e3b" stroke-width="2" stroke-linejoin="round" />
+          <path d="M91 120 Q100 126 109 120" fill="#fb7185" />
+
+          <!-- Chest Recycle Emblem -->
+          <circle cx="100" cy="153" r="13" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+          <path d="M100 145 L106 155 L94 155 Z" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <div class="space-y-2.5">
+        <h1 class="font-display text-5xl sm:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-amber-200 bg-clip-text text-transparent">
+          Mr. Green
+        </h1>
+        <p class="text-emerald-100/90 text-base sm:text-lg font-medium max-w-sm mx-auto leading-relaxed">
+          "Don't trash the future—let's sort it out together!" 🌍
+        </p>
+      </div>
+
+      <!-- Feature Preview Pills -->
+      <div class="grid grid-cols-3 gap-2.5 w-full">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
+          <span class="text-xl">📸</span>
+          <span class="text-xs font-bold text-emerald-50">AI Scanner</span>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
+          <span class="text-xl">🤖</span>
+          <span class="text-xs font-bold text-emerald-50">Eco Mentor</span>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 flex flex-col items-center gap-1">
+          <span class="text-xl">🎮</span>
+          <span class="text-xs font-bold text-emerald-50">Bin Blitz</span>
+        </div>
+      </div>
+
+      <!-- Glowing Enter Button -->
+      <button id="enter-app-btn" onclick="enterEcoWorld()" class="btn-glow w-full mt-2 group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 text-emerald-950 font-extrabold text-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">
+        <span>Enter Eco World</span>
+        <span class="group-hover:translate-x-1 transition-transform">➔</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TOAST NOTIFICATION BANNER
+       ====================================================================== -->
+  <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div class="flex items-center gap-3 bg-emerald-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-emerald-400/40 animate-pop">
+      <div id="toast-pts" class="w-9 h-9 rounded-full bg-amber-400 text-emerald-950 font-black flex items-center justify-center text-xs shadow">
+        +25
+      </div>
+      <div>
+        <p class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">Eco Points Earned!</p>
+        <p id="toast-msg" class="text-sm font-semibold text-emerald-50">Scanned waste item</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MAIN APPLICATION LAYOUT (RESPONSIVE SIDEBAR + MOBILE BOTTOM NAV)
+       ====================================================================== -->
+  <div id="main-app" class="min-h-screen flex flex-col lg:flex-row max-w-6xl mx-auto bg-[#f6fbf8] lg:shadow-2xl lg:border-x lg:border-emerald-100">
+
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-emerald-100 p-5 justify-between z-30">
+      <div class="space-y-6">
+        <!-- Brand Logo -->
+        <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group w-full cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform">
+            🌱
+          </div>
+          <div>
+            <h2 class="font-display font-extrabold text-xl text-emerald-950 leading-none">Mr. Green</h2>
+            <span id="sidebar-rank" class="text-xs font-bold text-emerald-600 mt-1 block">🌱 Eco Sprout</span>
+          </div>
+        </button>
+
+        <!-- Nav Links -->
+        <nav class="space-y-1.5">
+          <button data-nav="home" onclick="switchTab('home')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer">
+            <span class="text-lg">🏡</span>
+            <span>Eco Dashboard</span>
+          </button>
+          <button data-nav="scanner" onclick="switchTab('scanner')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer">
+            <span class="text-lg">📸</span>
+            <span>AI Waste Scanner</span>
+          </button>
+          <button data-nav="chat" onclick="switchTab('chat')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer">
+            <span class="text-lg">🤖</span>
+            <span>Mr. Green AI Chat</span>
+          </button>
+          <button data-nav="game" onclick="switchTab('game')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer">
+            <span class="text-lg">🎮</span>
+            <span>Bin Blitz Arcade</span>
+          </button>
+          <button data-nav="quiz" onclick="switchTab('quiz')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer">
+            <span class="text-lg">🧠</span>
+            <span>Eco IQ Quiz</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom Sound & Stats Box -->
+      <div class="space-y-3">
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
+            <span>Total Eco Points</span>
+            <span id="sidebar-pts" class="text-amber-600 font-black">120 pts</span>
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold text-emerald-900 mt-1.5">
+            <span>Arcade High Score</span>
+            <span id="sidebar-highscore" class="text-purple-600 font-black">0</span>
+          </div>
+        </div>
+
+        <button onclick="toggleSound()" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-bold text-slate-700 transition-colors cursor-pointer">
+          <span>Sound Effects</span>
+          <span id="sidebar-sound-label">🔊 ON</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-24 lg:pb-8">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-emerald-100 px-4 sm:px-6 py-3 flex items-center justify-between">
+        <button onclick="switchTab('home')" class="flex items-center gap-2.5 lg:hidden cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-base shadow">
+            🌱
+          </div>
+          <div class="text-left">
+            <span class="font-display font-extrabold text-base text-emerald-950 block leading-none">Mr. Green</span>
+            <span id="header-rank-mobile" class="text-[11px] font-bold text-emerald-600">🌱 Eco Sprout</span>
+          </div>
+        </button>
+
+        <div class="hidden lg:block">
+          <h2 id="desktop-page-title" class="font-display font-extrabold text-lg text-emerald-950">Eco Home Dashboard</h2>
+        </div>
+
+        <!-- Status Pills & Sound Toggle -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+            <span>🔥</span>
+            <span id="header-streak">4d</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs">
+            <span>✨</span>
+            <span id="header-points">120 pts</span>
+          </div>
+          <button onclick="toggleSound()" id="header-sound-btn" title="Toggle Sound Effects" class="lg:hidden p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200/70 cursor-pointer">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-3xl w-full mx-auto">
+
+        <!-- ================================================================
+             2. ECO HOME DASHBOARD VIEW
+             ================================================================ -->
+        <div id="view-home" class="view-section space-y-6 animate-pop">
+          <!-- Hero Greeting Banner -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 text-white p-5 sm:p-7 shadow-xl shadow-emerald-900/15">
+            <div class="absolute -right-8 -bottom-8 w-44 h-44 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between gap-4 relative z-10">
+              <div class="space-y-2 flex-1">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full text-emerald-100">
+                  🌿 Welcome Back, Earth Hero!
+                </span>
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                  Ready to sort & save the planet?
+                </h1>
+                <p class="text-emerald-100/90 text-xs sm:text-sm max-w-md">
+                  Scan waste items with AI, test your sorting speed in Bin Blitz, or ask Mr. Green anything!
+                </p>
+              </div>
+              <!-- Mini Mascot SVG -->
+              <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 animate-mascot">
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg">
+                  <path d="M100 48 C100 28, 95 18, 98 12" stroke="#15803d" stroke-width="6" stroke-linecap="round" fill="none" />
+                  <path d="M98 22 C74 7, 54 19, 67 35 C77 44, 92 32, 98 22 Z" fill="#22c55e" stroke="#15803d" stroke-width="3" />
+                  <path d="M99 18 C123 2, 146 14, 133 30 C123 40, 106 28, 99 18 Z" fill="#4ade80" stroke="#15803d" stroke-width="3" />
+                  <path d="M100 42 C148 42, 174 84, 168 130 C162 168, 134 184, 100 184 C66 184, 38 168, 32 130 C26 84, 52 42, 100 42 Z" fill="#34d399" stroke="#065f46" stroke-width="4" />
+                  <ellipse cx="64" cy="112" rx="10" ry="6" fill="#fb7185" opacity="0.7" />
+                  <ellipse cx="136" cy="112" rx="10" ry="6" fill="#fb7185" opacity="0.7" />
+                  <circle cx="76" cy="94" r="9.5" fill="#064e3b" />
+                  <circle cx="79" cy="90" r="3.8" fill="#ffffff" />
+                  <circle cx="124" cy="94" r="9.5" fill="#064e3b" />
+                  <circle cx="127" cy="90" r="3.8" fill="#ffffff" />
+                  <path d="M84 113 Q100 132 116 113 Z" fill="#064e3b" />
+                  <path d="M91 120 Q100 126 109 120" fill="#fb7185" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Rank Progress Bar -->
+            <div class="mt-5 pt-4 border-t border-white/15">
+              <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span id="dash-rank-title" class="text-amber-300">🌱 Rank: Eco Sprout</span>
+                <span id="dash-rank-next" class="text-emerald-100">120 / 250 pts to Green Ranger</span>
+              </div>
+              <div class="w-full h-3 bg-emerald-950/50 rounded-full overflow-hidden p-0.5">
+                <div id="dash-rank-bar" class="h-full bg-gradient-to-r from-amber-300 to-amber-500 rounded-full transition-all duration-700" style="width: 48%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Metrics Grid -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-2xs text-center">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-1 text-lg">♻️</div>
+              <span id="dash-scans-count" class="text-xl font-black text-slate-800 block">0</span>
+              <span class="text-[11px] font-semibold text-slate-500">Items Scanned</span>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-2xs text-center">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-1 text-lg">✨</div>
+              <span id="dash-points-count" class="text-xl font-black text-slate-800 block">120</span>
+              <span class="text-[11px] font-semibold text-slate-500">Eco Points</span>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-2xs text-center">
+              <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-1 text-lg">🏆</div>
+              <span id="dash-highscore-count" class="text-xl font-black text-slate-800 block">0</span>
+              <span class="text-[11px] font-semibold text-slate-500">Arcade Best</span>
+            </div>
+          </div>
+
+          <!-- Interactive Daily Eco Tip Card -->
+          <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 border border-amber-200/80 rounded-2xl p-4 shadow-2xs">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0 text-xl">
+                  💡
+                </div>
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 block">
+                    Mr. Green's Daily Eco Tip
+                  </span>
+                  <p id="daily-tip-text" class="text-sm text-slate-700 font-medium mt-1 leading-relaxed">
+                    "Rinsing peanut butter jars with warm water before recycling prevents whole batches of paper from getting contaminated!"
+                  </p>
+                </div>
+              </div>
+              <button onclick="nextDailyTip()" title="Refresh Tip" class="p-2.5 rounded-xl bg-white hover:bg-amber-100/70 text-amber-800 border border-amber-200/70 transition-colors shrink-0 cursor-pointer">
+                🔄
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Launch Cards -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3 px-1">
+              Explore Eco Tools
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button onclick="switchTab('scanner')" class="group text-left bg-white hover:bg-emerald-50/70 border border-emerald-100 hover:border-emerald-300 rounded-3xl p-4 shadow-2xs hover:shadow-md transition-all flex items-center gap-4 cursor-pointer">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                  📸
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-extrabold text-slate-800 text-base">AI Waste Scanner</h4>
+                    <span class="text-emerald-600 font-bold group-hover:translate-x-1 transition-transform">➔</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Snap, upload, type, or test items to find the right bin & DIY ideas.</p>
+                </div>
+              </button>
+
+              <button onclick="switchTab('chat')" class="group text-left bg-white hover:bg-teal-50/70 border border-emerald-100 hover:border-teal-300 rounded-3xl p-4 shadow-2xs hover:shadow-md transition-all flex items-center gap-4 cursor-pointer">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-teal-500/20 group-hover:scale-105 transition-transform">
+                  🤖
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-extrabold text-slate-800 text-base">Mr. Green Assistant</h4>
+                    <span class="text-teal-600 font-bold group-hover:translate-x-1 transition-transform">➔</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Chat with your witty AI eco-mentor for zero-waste tips.</p>
+                </div>
+              </button>
+
+              <button onclick="switchTab('game')" class="group text-left bg-white hover:bg-amber-50/70 border border-emerald-100 hover:border-amber-300 rounded-3xl p-4 shadow-2xs hover:shadow-md transition-all flex items-center gap-4 cursor-pointer">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                  🎮
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-extrabold text-slate-800 text-base">Bin Blitz Arcade</h4>
+                    <span class="text-amber-600 font-bold group-hover:translate-x-1 transition-transform">➔</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Catch falling waste items into the right bins & build combos!</p>
+                </div>
+              </button>
+
+              <button onclick="switchTab('quiz')" class="group text-left bg-white hover:bg-purple-50/70 border border-emerald-100 hover:border-purple-300 rounded-3xl p-4 shadow-2xs hover:shadow-md transition-all flex items-center gap-4 cursor-pointer">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform">
+                  🧠
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-extrabold text-slate-800 text-base">Eco IQ Challenge</h4>
+                    <span class="text-purple-600 font-bold group-hover:translate-x-1 transition-transform">➔</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Bust 8 tricky recycling myths & earn bonus Eco Points.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Activity Feed -->
+          <div class="bg-white rounded-3xl border border-emerald-100 p-4 sm:p-5 shadow-2xs">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+              Recent Eco Activity
+            </h3>
+            <ul id="activity-feed-list" class="space-y-2.5 text-xs sm:text-sm">
+              <li class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <span class="font-medium text-slate-700">🌱 Joined Mr. Green Eco World</span>
+                <span class="font-bold text-emerald-600">+120 pts</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             3. AI WASTE SCANNER VIEW
+             ================================================================ -->
+        <div id="view-scanner" class="view-section hidden space-y-5 animate-pop">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-emerald-950">AI Waste Scanner</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Camera, photo upload, text search, or instant presets!</p>
+            </div>
+            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full">
+              +25 pts / scan
+            </span>
+          </div>
+
+          <!-- Viewfinder / Camera / Preview Stage -->
+          <div class="relative rounded-3xl overflow-hidden bg-slate-900 border-4 border-emerald-600/30 shadow-xl min-h-[260px] flex flex-col items-center justify-center p-5 text-center">
+            <!-- Reticle Brackets -->
+            <div class="absolute top-3.5 left-3.5 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg pointer-events-none z-20"></div>
+            <div class="absolute top-3.5 right-3.5 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg pointer-events-none z-20"></div>
+            <div class="absolute bottom-3.5 left-3.5 w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg pointer-events-none z-20"></div>
+            <div class="absolute bottom-3.5 right-3.5 w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-lg pointer-events-none z-20"></div>
+
+            <!-- Scanning Laser -->
+            <div id="scanner-laser" class="hidden absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_20px_#34d399] animate-laser z-20 pointer-events-none"></div>
+
+            <!-- Live Camera Video Stream -->
+            <div id="camera-stream-box" class="hidden w-full flex flex-col items-center z-10">
+              <video id="camera-video" autoplay playsinline class="w-full max-h-64 rounded-2xl object-cover bg-black"></video>
+              <div class="flex items-center gap-3 mt-3">
+                <button onclick="captureCameraFrame()" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs shadow-lg cursor-pointer">
+                  📸 Capture & Identify
+                </button>
+                <button onclick="stopCamera()" class="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer">
+                  Cancel
+                </button>
+              </div>
+            </div>
+            <canvas id="camera-canvas" class="hidden"></canvas>
+
+            <!-- Idle / Preview Display -->
+            <div id="scanner-preview-area" class="w-full flex flex-col items-center z-10">
+              <div id="scanner-placeholder" class="space-y-3 max-w-xs">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto text-3xl">
+                  🔍
+                </div>
+                <h3 class="text-white font-bold text-base">Ready to Identify Waste</h3>
+                <p class="text-slate-300 text-xs">
+                  Use your camera, upload an image, type an item name, or click a sample below.
+                </p>
+              </div>
+
+              <img id="scanner-preview-img" src="" alt="Preview" class="hidden max-h-56 rounded-2xl object-contain border border-white/20 shadow-md" />
+              <div id="scanner-preset-badge" class="hidden w-36 h-36 rounded-3xl bg-gradient-to-br from-emerald-100 to-teal-50 flex flex-col items-center justify-center shadow-lg border-2 border-white">
+                <span id="scanner-preset-emoji" class="text-6xl mb-1">🍕</span>
+                <span id="scanner-preset-label" class="text-[11px] font-extrabold text-slate-800 px-2 text-center leading-tight">Greasy Pizza Box</span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center justify-center gap-2.5 mt-4">
+                <button onclick="startCamera()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
+                  <span>📷 Live Camera</span>
+                </button>
+                <button onclick="document.getElementById('waste-file-input').click()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold text-xs transition-all cursor-pointer">
+                  <span>📁 Upload Image</span>
+                </button>
+              </div>
+              <input id="waste-file-input" type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+            </div>
+
+            <!-- Loading Status -->
+            <div id="scanner-loading" class="hidden mt-4 flex items-center gap-2 text-emerald-300 font-bold text-xs bg-emerald-950/90 px-4 py-2 rounded-full border border-emerald-500/40 z-20">
+              <span class="animate-spin">⏳</span>
+              <span>Mr. Green AI is analyzing material composition...</span>
+            </div>
+          </div>
+
+          <!-- Type Item Name Search Bar -->
+          <form onsubmit="handleTextScan(event)" class="flex items-center gap-2">
+            <input id="scanner-text-input" type="text" placeholder="Or type any waste item (e.g., 'Styrofoam cup', 'AA battery')..." class="flex-1 bg-white border border-emerald-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-2xl px-4 py-3 text-sm outline-none" />
+            <button type="submit" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer">
+              Analyze
+            </button>
+          </form>
+
+          <!-- Detailed Scan Result Card -->
+          <div id="scan-result-card" class="hidden bg-white rounded-3xl border-2 border-emerald-200 p-5 shadow-lg space-y-4 animate-pop">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span id="res-bin-badge" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-sky-100 text-sky-800 border-sky-300">
+                  ♻️ Recycle Bin
+                </span>
+                <h3 id="res-item-name" class="text-xl font-black text-slate-800 mt-2">Plastic Water Bottle</h3>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block">Eco Impact Score</span>
+                <span id="res-impact-score" class="text-base font-black text-emerald-600">88 / 100</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 block">Recommended Bin</span>
+                <p id="res-bin-detail" class="text-sm font-bold text-slate-800 mt-0.5">Blue Recycling Bin</p>
+              </div>
+              <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 block">Decomposition Time</span>
+                <p id="res-decomp-time" class="text-sm font-bold text-slate-800 mt-0.5">~450 Years</p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-start gap-2.5 bg-slate-50 p-3.5 rounded-2xl">
+                <span class="text-lg shrink-0">✅</span>
+                <div>
+                  <span class="text-xs font-extrabold text-slate-700 block">Preparation Tip</span>
+                  <p id="res-prep-tip" class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5 bg-teal-50/70 p-3.5 rounded-2xl border border-teal-100">
+                <span class="text-lg shrink-0">✨</span>
+                <div>
+                  <span class="text-xs font-extrabold text-teal-800 block">Creative Upcycling / DIY Idea</span>
+                  <p id="res-upcycle-idea" class="text-xs sm:text-sm text-teal-900/80 mt-0.5 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Preset Test Items -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 px-1">
+              Instant Preset Test Items
+            </h3>
+            <div id="preset-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             4. MR. GREEN AI ASSISTANT (CHAT) VIEW
+             ================================================================ -->
+        <div id="view-chat" class="view-section hidden flex-col h-[calc(100vh-150px)] min-h-[470px] animate-pop">
+          <!-- Assistant Status Header -->
+          <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-2xs flex items-center gap-3 mb-3 shrink-0">
+            <div id="chat-avatar-box" class="w-11 h-11 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl transition-transform">
+              🌱
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h2 class="font-display font-extrabold text-emerald-950 text-base">Mr. Green AI Assistant</h2>
+              </div>
+              <p id="chat-status-text" role="status" class="text-xs text-slate-500">Ask a question or keep the conversation going.</p>
+            </div>
+          </div>
+
+          <!-- Chat History Container -->
+          <div id="chat-messages-box" role="log" aria-label="Chat messages" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-2">
+            <div class="flex items-end gap-2 justify-start">
+              <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-xs shadow">🌱</div>
+              <div class="max-w-[82%] rounded-2xl rounded-bl-sm px-4 py-3 text-sm leading-relaxed bg-white text-slate-700 border border-emerald-100 shadow-2xs">
+                Hey! I'm <strong>Mr. Green</strong>. Ask me a question in your own words. I know a thing or two about recycling, composting, and greener living.
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Prompt Chips -->
+          <div id="chat-quick-prompts" class="flex gap-2 overflow-x-auto py-2 no-scrollbar shrink-0">
+            <button onclick="sendQuickChat('Can I recycle greasy pizza boxes? 🍕')" class="whitespace-nowrap text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full transition-colors shrink-0 cursor-pointer">
+              Can I recycle pizza boxes? 🍕
+            </button>
+            <button onclick="sendQuickChat('How do I start composting at home? 🪱')" class="whitespace-nowrap text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full transition-colors shrink-0 cursor-pointer">
+              Start home composting 🪱
+            </button>
+            <button onclick="sendQuickChat('Give me 3 DIY ideas for glass jars 🫙')" class="whitespace-nowrap text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full transition-colors shrink-0 cursor-pointer">
+              DIY glass jar ideas 🫙
+            </button>
+            <button onclick="sendQuickChat('How to dispose of old batteries & phones? 🔋')" class="whitespace-nowrap text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full transition-colors shrink-0 cursor-pointer">
+              E-waste & batteries 🔋
+            </button>
+          </div>
+
+          <!-- Message Input Form -->
+          <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2 pt-1 shrink-0">
+            <input id="chat-input" type="text" maxlength="1800" required aria-label="Message Mr. Green" placeholder="Ask Mr. Green a question..." class="min-w-0 flex-1 bg-white border border-emerald-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-2xl px-4 py-3 text-sm outline-none" />
+            <button id="chat-send" type="submit" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              Send ➔
+            </button>
+          </form>
+        </div>
+
+        <!-- ================================================================
+             5. 'BIN BLITZ' ARCADE MINI-GAME VIEW
+             ================================================================ -->
+        <div id="view-game" class="view-section hidden space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-emerald-950">Bin Blitz Arcade</h2>
+              <p class="text-xs text-slate-500">Catch falling waste into the matching bin before it hits the ground!</p>
+            </div>
+            <div class="bg-amber-100 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-extrabold">
+              🏆 Best: <span id="game-best-badge">0</span>
+            </div>
+          </div>
+
+          <!-- Game Start Card -->
+          <div id="game-start-screen" class="bg-white rounded-3xl border border-emerald-100 p-6 text-center space-y-5 shadow-md">
+            <div class="text-5xl animate-mascot">♻️</div>
+            <div class="space-y-1.5">
+              <h3 class="text-xl font-black text-slate-800">Fast-Paced Waste Sorting!</h3>
+              <p class="text-sm text-slate-500 max-w-md mx-auto">
+                Sort falling items using the 4 bin buttons below, clicking bins directly, or pressing keys <strong>1–4 / Arrow Keys</strong>!
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-left text-xs max-w-sm mx-auto">
+              <div class="bg-sky-50 border border-sky-200 p-2.5 rounded-xl font-bold text-sky-900">1 / ⬅️ Recycle: Bottles, Cans</div>
+              <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl font-bold text-emerald-900">2 / ⬆️ Compost: Fruit, Scraps</div>
+              <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-xl font-bold text-purple-900">3 / ⬇️ E-Waste: Phones, Tech</div>
+              <div class="bg-slate-100 border border-slate-200 p-2.5 rounded-xl font-bold text-slate-800">4 / ➡️ Trash: Styrofoam, Foil</div>
+            </div>
+            <button onclick="startBinBlitz()" class="w-full max-w-xs py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-base shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
+              Start Bin Blitz 🎮
+            </button>
+          </div>
+
+          <p id="game-countdown-status" role="status" class="sr-only"></p>
+
+          <!-- Active Canvas Game Arena -->
+          <div id="game-active-arena" class="hidden space-y-3">
+            <!-- HUD -->
+            <div class="bg-white rounded-2xl p-3 border border-emerald-100 flex items-center justify-between shadow-2xs">
+              <div id="game-lives-display" class="text-lg tracking-widest">❤️❤️❤️</div>
+              <div id="game-combo-badge" class="hidden px-3 py-1 rounded-full bg-amber-400 text-emerald-950 font-black text-xs animate-bounce">
+                3x COMBO!
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Time</span>
+                  <span id="game-timer-display" class="text-base font-black text-amber-600">45s</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Score</span>
+                  <span id="game-score-display" class="text-lg font-black text-emerald-700">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Game Canvas Container -->
+            <div id="game-canvas-wrapper" class="relative w-full h-[320px] sm:h-[360px] rounded-3xl overflow-hidden border-4 border-emerald-800/30 shadow-xl bg-gradient-to-b from-emerald-950 via-teal-950 to-slate-900">
+              <canvas id="bin-blitz-canvas" class="w-full h-full block cursor-pointer"></canvas>
+              <div id="game-countdown" class="hidden absolute inset-0" aria-hidden="true">
+                <div class="grid h-full place-content-center justify-items-center gap-4">
+                  <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-200">Get Ready</span>
+                  <span id="game-countdown-number" class="grid h-28 w-28 place-items-center rounded-full border-2 border-amber-300/60 bg-emerald-950/60 font-display text-7xl font-black tabular-nums text-amber-300">3</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Tactile Sorting Buttons -->
+            <fieldset id="game-sort-controls" aria-label="Sort the falling item" disabled class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 disabled:opacity-60 disabled:pointer-events-none">
+              <button onclick="sortActiveFallingItem('recycle')" class="p-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-white font-extrabold shadow-md flex flex-col items-center gap-0.5 transition-all cursor-pointer">
+                <span class="text-xl">♻️</span>
+                <span class="text-xs">Recycle [1]</span>
+              </button>
+              <button onclick="sortActiveFallingItem('compost')" class="p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold shadow-md flex flex-col items-center gap-0.5 transition-all cursor-pointer">
+                <span class="text-xl">🌱</span>
+                <span class="text-xs">Compost [2]</span>
+              </button>
+              <button onclick="sortActiveFallingItem('ewaste')" class="p-3.5 rounded-2xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-extrabold shadow-md flex flex-col items-center gap-0.5 transition-all cursor-pointer">
+                <span class="text-xl">🔌</span>
+                <span class="text-xs">E-Waste [3]</span>
+              </button>
+              <button onclick="sortActiveFallingItem('trash')" class="p-3.5 rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-extrabold shadow-md flex flex-col items-center gap-0.5 transition-all cursor-pointer">
+                <span class="text-xl">🗑️</span>
+                <span class="text-xs">Trash [4]</span>
+              </button>
+            </fieldset>
+          </div>
+
+          <!-- Game Over Card -->
+          <div id="game-over-screen" class="hidden bg-white rounded-3xl border border-emerald-100 p-6 text-center space-y-5 shadow-lg animate-pop">
+            <div class="text-5xl">🏆</div>
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Arcade Shift Complete!</span>
+              <h3 id="game-final-score" class="text-3xl font-black text-slate-800 mt-1">Score: 0</h3>
+              <p id="game-earned-pts" class="text-sm text-emerald-700 font-bold mt-1">+15 Eco Points Earned!</p>
+            </div>
+            <button onclick="startBinBlitz()" class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer">
+              Play Again 🔄
+            </button>
+          </div>
+
+          <section id="arcade-quiz-card" class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-950 to-teal-900 p-5 sm:p-6 text-emerald-50 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300">Bonus mode · 5 questions</p>
+              <h3 class="font-display text-xl font-extrabold">AI Quiz Challenge</h3>
+              <p class="text-sm text-emerald-100/90">Take a break from sorting and earn Eco Points with a new topic each round.</p>
+            </div>
+            <button type="button" onclick="switchTab('quiz'); generateQuiz()" class="shrink-0 rounded-2xl bg-emerald-100 hover:bg-white px-5 py-3 text-sm font-extrabold text-emerald-950 transition-colors cursor-pointer">
+              Generate AI Quiz <span aria-hidden="true">&rarr;</span>
+            </button>
+          </section>
+        </div>
+
+        <!-- ================================================================
+             6. 'ECO IQ CHALLENGE' WASTE QUIZ VIEW
+             ================================================================ -->
+        <div id="view-quiz" class="view-section hidden space-y-5 animate-pop">
+          <section id="quiz-start-container" class="bg-white rounded-3xl border border-emerald-100 p-5 sm:p-7 shadow-md space-y-4">
+            <div class="space-y-1">
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">Pick a round</p>
+              <h2 class="font-display text-2xl font-extrabold text-emerald-950">Eco IQ Challenge</h2>
+              <p class="text-sm text-slate-600">Earn 15 Eco Points per correct answer.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button id="quiz-generate-btn" type="button" onclick="generateQuiz()" class="rounded-2xl bg-emerald-700 hover:bg-emerald-600 px-5 py-3 text-sm font-extrabold text-white cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                Generate AI Quiz
+              </button>
+              <button id="quiz-classic-btn" type="button" onclick="restartQuiz()" class="rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-5 py-3 text-sm font-extrabold text-emerald-950 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                Play Classic Quiz
+              </button>
+            </div>
+            <p id="quiz-load-status" role="status" class="text-sm font-semibold text-emerald-800"></p>
+          </section>
+
+          <div id="quiz-active-container" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-2xl font-extrabold text-emerald-950">Eco IQ Challenge</h2>
+                <p class="text-xs text-slate-500">Bust recycling myths & earn +15 pts per right answer!</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="quiz-streak-pill" class="hidden text-xs font-black bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">🔥 2 Streak</span>
+                <span id="quiz-progress-label" class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full"></span>
+              </div>
+            </div>
+
+            <!-- Progress & Question Timer Bar -->
+            <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl border border-emerald-100 p-5 sm:p-6 shadow-md space-y-4">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+                <span id="quiz-round-label" class="text-emerald-700 uppercase tracking-wide"></span>
+                <span id="quiz-timer-text" class="text-amber-600 font-extrabold">⏱️ 20s</span>
+              </div>
+
+              <p id="quiz-round-note" role="status" class="hidden rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900"></p>
+
+              <h3 id="quiz-question-text" class="text-lg font-extrabold text-slate-800 leading-snug">
+                Loading question...
+              </h3>
+
+              <div id="quiz-options-list" class="space-y-2.5"></div>
+
+              <!-- Instant Mr. Green Explanation Box -->
+              <div id="quiz-feedback-box" class="hidden pt-3 border-t border-slate-100 space-y-4 animate-pop">
+                <div class="flex items-start gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                  <span class="text-2xl shrink-0">🌱</span>
+                  <div>
+                    <span id="quiz-feedback-heading" class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 block">
+                      Spot On!
+                    </span>
+                    <p id="quiz-feedback-explanation" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed"></p>
+                  </div>
+                </div>
+
+                <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
+                  Next Question ➔
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz Final Results Screen -->
+          <div id="quiz-results-container" class="hidden bg-white rounded-3xl border border-emerald-100 p-6 text-center space-y-5 shadow-lg animate-pop">
+            <div class="text-6xl animate-mascot">🌟</div>
+            <div class="space-y-1">
+              <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+                Eco IQ Challenge Complete!
+              </span>
+              <h2 id="quiz-final-score" class="text-3xl font-black text-slate-800 pt-2">6 / 8 Correct!</h2>
+              <p id="quiz-final-message" class="text-sm text-slate-500 max-w-sm mx-auto">
+                Awesome job! Every recycling myth busted helps keep our streams clean!
+              </p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 max-w-xs mx-auto">
+              <span class="text-xs font-bold text-amber-800 uppercase block">Total Points Awarded</span>
+              <span id="quiz-final-reward" class="text-2xl font-black text-amber-600">+90 Eco Points</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5">
+              <button id="quiz-replay-btn" type="button" onclick="replayQuiz()" class="px-6 py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
+                Play Quiz Again
+              </button>
+              <button type="button" onclick="showQuizMenu()" class="px-6 py-3.5 rounded-2xl border border-emerald-200 hover:bg-emerald-50 text-emerald-900 font-extrabold text-sm transition-all cursor-pointer">
+                Choose a Round
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-emerald-100 px-2 py-2 shadow-[0_-8px_24px_rgba(6,78,59,0.06)]">
+      <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+        <button data-nav="home" onclick="switchTab('home')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
+          <span class="text-lg leading-none mb-1">🏡</span>
+          <span class="text-[11px] font-bold">Home</span>
+        </button>
+        <button data-nav="scanner" onclick="switchTab('scanner')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
+          <span class="text-lg leading-none mb-1">📸</span>
+          <span class="text-[11px] font-bold">Scanner</span>
+        </button>
+        <button data-nav="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
+          <span class="text-lg leading-none mb-1">🤖</span>
+          <span class="text-[11px] font-bold">Mr. Green</span>
+        </button>
+        <button data-nav="game" onclick="switchTab('game')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
+          <span class="text-lg leading-none mb-1">🎮</span>
+          <span class="text-[11px] font-bold">Game</span>
+        </button>
+        <button data-nav="quiz" onclick="switchTab('quiz')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
+          <span class="text-lg leading-none mb-1">🧠</span>
+          <span class="text-[11px] font-bold">Quiz</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       VANILLA JAVASCRIPT APPLICATION LOGIC
+       ====================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. PERSISTENT STATE & SOUND SYNTHESIZER (WEB AUDIO API)
+    // ========================================================================
+    const apiKey = ""; // Runtime provides API key if available; smart fallbacks work seamlessly offline
+
+    const STORAGE_KEY = "mr_green_eco_state_v1";
+    let appState = {
+      ecoPoints: 120,
+      itemsScanned: 0,
+      highScore: 0,
+      streak: 4,
+      soundEnabled: true,
+      activities: [
+        { text: "🌱 Joined Mr. Green Eco World", pts: "+120 pts" }
+      ]
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        appState = { ...appState, ...JSON.parse(saved) };
+      }
+    } catch (e) { /* Ignore storage restrictions */ }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { /* Ignore */ }
+      updateGlobalUI();
+    }
+
+    // Web Audio API Synthesized Sound Effects (No external MP3s required!)
+    let audioCtx = null;
+    function playSound(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      } catch (e) { /* Audio not allowed yet */ }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      if (appState.soundEnabled) playSound('pop');
+    }
+
+    // ========================================================================
+    // 2. RANKS, TOASTS & NAVIGATION
+    // ========================================================================
+    function getRankData(pts) {
+      if (pts >= 1000) return { title: "Planet Guardian", icon: "🌍", next: null, pct: 100 };
+      if (pts >= 500)  return { title: "Earth Hero", icon: "🦸", next: 1000, pct: ((pts - 500) / 500) * 100 };
+      if (pts >= 250)  return { title: "Green Ranger", icon: "🌿", next: 500, pct: ((pts - 250) / 250) * 100 };
+      return { title: "Eco Sprout", icon: "🌱", next: 250, pct: (pts / 250) * 100 };
+    }
+
+    function awardEcoPoints(pts, reason) {
+      appState.ecoPoints += pts;
+      appState.activities.unshift({ text: reason, pts: `+${pts} pts` });
+      if (appState.activities.length > 6) appState.activities.pop();
+      saveState();
+      playSound('success');
+
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-pts').textContent = `+${pts}`;
+      document.getElementById('toast-msg').textContent = reason;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function updateGlobalUI() {
+      const rank = getRankData(appState.ecoPoints);
+      document.getElementById('header-points').textContent = `${appState.ecoPoints} pts`;
+      document.getElementById('header-streak').textContent = `${appState.streak}d`;
+      document.getElementById('header-rank-mobile').textContent = `${rank.icon} ${rank.title}`;
+      document.getElementById('sidebar-rank').textContent = `${rank.icon} ${rank.title}`;
+      document.getElementById('sidebar-pts').textContent = `${appState.ecoPoints} pts`;
+      document.getElementById('sidebar-highscore').textContent = appState.highScore;
+
+      const soundLabel = appState.soundEnabled ? "🔊 ON" : "🔇 OFF";
+      document.getElementById('sidebar-sound-label').textContent = soundLabel;
+      document.getElementById('header-sound-btn').textContent = appState.soundEnabled ? "🔊" : "🔇";
+
+      // Dashboard updates
+      document.getElementById('dash-rank-title').textContent = `${rank.icon} Rank: ${rank.title}`;
+      document.getElementById('dash-rank-next').textContent = rank.next
+        ? `${appState.ecoPoints} / ${rank.next} pts to next rank`
+        : "Max Rank Achieved!";
+      document.getElementById('dash-rank-bar').style.width = `${Math.min(100, Math.max(5, rank.pct))}%`;
+      document.getElementById('dash-scans-count').textContent = appState.itemsScanned;
+      document.getElementById('dash-points-count').textContent = appState.ecoPoints;
+      document.getElementById('dash-highscore-count').textContent = appState.highScore;
+      document.getElementById('game-best-badge').textContent = appState.highScore;
+
+      // Recent Activity Feed
+      const feedEl = document.getElementById('activity-feed-list');
+      feedEl.innerHTML = appState.activities
+        .map(
+          (item) => `
+          <li class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-none">
+            <span class="font-medium text-slate-700 truncate pr-2">${item.text}</span>
+            <span class="font-extrabold text-emerald-600 shrink-0">${item.pts}</span>
+          </li>`
+        )
+        .join('');
+    }
+
+    function enterEcoWorld() {
+      playSound('success');
+      const splash = document.getElementById('intro-splash');
+      splash.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+      setTimeout(() => splash.classList.add('hidden'), 650);
+    }
+
+    const PAGE_TITLES = {
+      home: "Eco Home Dashboard",
+      scanner: "AI Waste Scanner",
+      chat: "Mr. Green AI Assistant",
+      game: "Bin Blitz Arcade",
+      quiz: "Eco IQ Challenge"
+    };
+
+    function switchTab(tabId) {
+      playSound('pop');
+      if (tabId !== 'scanner') stopCamera();
+      if (tabId !== 'game' && (gameRunning || gameCountdownInterval !== null)) {
+        stopBinBlitzLoop();
+        document.getElementById('game-active-arena').classList.add('hidden');
+        document.getElementById('game-start-screen').classList.remove('hidden');
+      }
+      if (tabId !== 'quiz') clearInterval(quizTimerId);
+
+      document.querySelectorAll('.view-section').forEach((el) => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+
+      const target = document.getElementById(`view-${tabId}`);
+      target.classList.remove('hidden');
+      if (tabId === 'chat') target.classList.add('flex');
+      if (tabId === 'quiz') startQuizTimer();
+
+      document.getElementById('desktop-page-title').textContent = PAGE_TITLES[tabId] || "Mr. Green";
+
+      // Update Desktop Sidebar Active Styles
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === tabId;
+        btn.className = active
+          ? "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-extrabold bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+          : "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition-all cursor-pointer";
+      });
+
+      // Update Mobile Bottom Nav Active Styles
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === tabId;
+        btn.className = active
+          ? "mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-emerald-600 text-white shadow-md scale-[1.03] transition-all cursor-pointer"
+          : "mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 hover:text-emerald-700 transition-all cursor-pointer";
+      });
+    }
+
+    // Daily Tips Rotator
+    const DAILY_TIPS = [
+      "Rinsing peanut butter jars with warm water before recycling prevents whole batches of paper from getting contaminated!",
+      "One recycled aluminum can saves enough energy to run a TV or laptop for up to 3 hours.",
+      "Greasy pizza box lids are clean enough to recycle! Tear off the clean top lid and compost or trash the greasy bottom.",
+      "E-waste contains gold, silver, and copper—recycling 1 million cell phones recovers 35,000 lbs of copper and 75 lbs of gold!",
+      "Composting food scraps reduces methane emissions from landfills and turns waste into nutrient-rich 'black gold' soil."
+    ];
+    let currentTipIdx = 0;
+    function nextDailyTip() {
+      playSound('pop');
+      currentTipIdx = (currentTipIdx + 1) % DAILY_TIPS.length;
+      document.getElementById('daily-tip-text').textContent = `"${DAILY_TIPS[currentTipIdx]}"`;
+    }
+
+    // ========================================================================
+    // 3. GEMINI API HELPER WITH EXPONENTIAL BACKOFF + SMART FALLBACK
+    // ========================================================================
+    async function callGemini({ prompt, systemInstruction, base64Image = null, mimeType = "image/jpeg", jsonSchema = null }) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const parts = [{ text: prompt }];
+      if (base64Image) {
+        parts.push({ inlineData: { mimeType, data: base64Image } });
+      }
+
+      const payload = {
+        contents: [{ role: "user", parts }],
+        ...(systemInstruction && { systemInstruction: { parts: [{ text: systemInstruction }] } }),
+        ...(jsonSchema && {
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: jsonSchema
+          }
+        })
+      };
+
+      let delay = 800;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("API status " + res.status);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response");
+          return jsonSchema ? JSON.parse(text) : text;
+        } catch (err) {
+          if (attempt === 2) throw err;
+          await new Promise((r) => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // ========================================================================
+    // 4. AI WASTE SCANNER LOGIC (CAMERA, UPLOAD, TEXT & PRESETS)
+    // ========================================================================
+    const PRESET_WASTE_DATA = [
+      {
+        id: "pizza",
+        emoji: "🍕",
+        name: "Greasy Pizza Box",
+        category: "Compost / Mixed",
+        bin: "Green Compost (Bottom) & Blue Recycle (Clean Lid)",
+        decomp: "2 to 6 Months",
+        impactScore: 84,
+        prepTip: "Tear the box in half! Recycle the clean, oil-free top lid, and place the cheese-soaked bottom into compost or general trash.",
+        upcycle: "Cut clean cardboard flaps into sturdy drawer dividers or seed-starting biodegradable garden pots."
+      },
+      {
+        id: "phone",
+        emoji: "📱",
+        name: "Old Smartphone",
+        category: "E-Waste",
+        bin: "Certified E-Waste Drop-Off Center",
+        decomp: "1,000+ Years (Toxic Heavy Metals)",
+        impactScore: 98,
+        prepTip: "Back up and factory-reset your device. Never put lithium-ion batteries in curbside bins as they can spark fires in collection trucks.",
+        upcycle: "Turn it into a dedicated home security webcam, offline music player, or smart kitchen recipe screen!"
+      },
+      {
+        id: "banana",
+        emoji: "🍌",
+        name: "Banana Peel",
+        category: "Compost",
+        bin: "Green Organics / Compost Bin",
+        decomp: "2 to 5 Weeks",
+        impactScore: 95,
+        prepTip: "Remove any small plastic produce stickers before tossing the peel into your compost caddy.",
+        upcycle: "Soak banana peels in water for 48 hours to create potassium-rich liquid fertilizer for indoor houseplants!"
+      },
+      {
+        id: "bottle",
+        emoji: "🧴",
+        name: "Plastic Water Bottle",
+        category: "Recycle",
+        bin: "Blue Curbside Recycling Bin",
+        decomp: "~450 Years",
+        impactScore: 86,
+        prepTip: "Empty all liquid, give it a quick shake, and twist the cap back on so small caps don't fall through sorting machinery.",
+        upcycle: "Cut the bottom off to create a mini self-watering greenhouse dome for outdoor garden seedlings."
+      },
+      {
+        id: "mug",
+        emoji: "☕",
+        name: "Broken Ceramic Mug",
+        category: "Trash",
+        bin: "General Trash (Wrapped Safely)",
+        decomp: "1,000+ Years (Inert)",
+        impactScore: 72,
+        prepTip: "Ceramics melt at different temperatures than container glass and will ruin glass recycling batches. Wrap sharp shards in newspaper before trashing.",
+        upcycle: "Glue broken pieces together with gold-tinted epoxy (Kintsugi style) to use as a colorful desk pen holder or succulent planter!"
+      },
+      {
+        id: "can",
+        emoji: "🥫",
+        name: "Aluminum Soda Can",
+        category: "Recycle",
+        bin: "Blue Curbside Recycling Bin",
+        decomp: "80 to 200 Years",
+        impactScore: 96,
+        prepTip: "Rinse out sticky soda residue and leave the can uncrushed so optical 3D sorters identify it accurately.",
+        upcycle: "Clean, sand the top edge smooth, and paint with chalk paint to craft sleek herb planters."
+      }
+    ];
+
+    // Render preset buttons
+    document.getElementById('preset-items-grid').innerHTML = PRESET_WASTE_DATA.map(
+      (item) => `
+      <button onclick="runPresetScan('${item.id}')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-white hover:bg-emerald-50 border border-emerald-100 hover:border-emerald-300 text-left transition-all shadow-2xs cursor-pointer">
+        <span class="text-2xl shrink-0">${item.emoji}</span>
+        <span class="text-xs font-bold text-slate-700 leading-snug">${item.name}</span>
+      </button>`
+    ).join('');
+
+    let activeMediaStream = null;
+    async function startCamera() {
+      playSound('pop');
+      try {
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        const video = document.getElementById('camera-video');
+        video.srcObject = activeMediaStream;
+        document.getElementById('scanner-preview-area').classList.add('hidden');
+        document.getElementById('camera-stream-box').classList.remove('hidden');
+      } catch (err) {
+        // Fallback if camera permission denied or unavailable on desktop
+        document.getElementById('waste-file-input').click();
+      }
+    }
+
+    function stopCamera() {
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach((t) => t.stop());
+        activeMediaStream = null;
+      }
+      document.getElementById('camera-stream-box').classList.add('hidden');
+      document.getElementById('scanner-preview-area').classList.remove('hidden');
+    }
+
+    function captureCameraFrame() {
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('camera-canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      stopCamera();
+      showImagePreview(dataUrl);
+      analyzeWasteItem({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', label: "Camera Snapshot" });
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        showImagePreview(dataUrl);
+        analyzeWasteItem({
+          base64: dataUrl.split(',')[1],
+          mimeType: file.type || 'image/jpeg',
+          label: file.name
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showImagePreview(dataUrl) {
+      document.getElementById('scanner-placeholder').classList.add('hidden');
+      document.getElementById('scanner-preset-badge').classList.add('hidden');
+      const img = document.getElementById('scanner-preview-img');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+    }
+
+    function runPresetScan(presetId) {
+      playSound('pop');
+      stopCamera();
+      const preset = PRESET_WASTE_DATA.find((p) => p.id === presetId);
+      if (!preset) return;
+
+      document.getElementById('scanner-placeholder').classList.add('hidden');
+      document.getElementById('scanner-preview-img').classList.add('hidden');
+      const badge = document.getElementById('scanner-preset-badge');
+      document.getElementById('scanner-preset-emoji').textContent = preset.emoji;
+      document.getElementById('scanner-preset-label').textContent = preset.name;
+      badge.classList.remove('hidden');
+
+      analyzeWasteItem({ preset });
+    }
+
+    function handleTextScan(e) {
+      e.preventDefault();
+      const input = document.getElementById('scanner-text-input');
+      const query = input.value.trim();
+      if (!query) return;
+      input.value = "";
+      stopCamera();
+
+      document.getElementById('scanner-placeholder').classList.add('hidden');
+      document.getElementById('scanner-preview-img').classList.add('hidden');
+      const badge = document.getElementById('scanner-preset-badge');
+      document.getElementById('scanner-preset-emoji').textContent = "🔎";
+      document.getElementById('scanner-preset-label').textContent = query;
+      badge.classList.remove('hidden');
+
+      analyzeWasteItem({ textQuery: query });
+    }
+
+    function generateOfflineScanFallback(queryOrPreset) {
+      if (queryOrPreset.preset) return queryOrPreset.preset;
+      const q = (queryOrPreset.textQuery || queryOrPreset.label || "Household Item").toLowerCase();
+      if (q.includes("battery") || q.includes("phone") || q.includes("laptop") || q.includes("cable")) {
+        return {
+          name: queryOrPreset.textQuery || "Electronic Device",
+          category: "E-Waste",
+          bin: "Certified E-Waste Collection Point",
+          decomp: "1,000+ Years",
+          impactScore: 95,
+          prepTip: "Tape battery terminals if damaged and take to a local electronics retailer drop-off box.",
+          upcycle: "Harvest working cables or donate functional electronics to local community makerspaces."
+        };
+      }
+      if (q.includes("apple") || q.includes("food") || q.includes("leaf") || q.includes("peel") || q.includes("coffee")) {
+        return {
+          name: queryOrPreset.textQuery || "Organic Food Scrap",
+          category: "Compost",
+          bin: "Green Compost / Organics Bin",
+          decomp: "2 to 8 Weeks",
+          impactScore: 94,
+          prepTip: "Keep free of plastic wrappers, twist ties, and synthetic tea bags.",
+          upcycle: "Bury directly in garden soil trenches or add to a backyard compost tumbler."
+        };
+      }
+      if (q.includes("styrofoam") || q.includes("chip") || q.includes("diaper") || q.includes("ceramic")) {
+        return {
+          name: queryOrPreset.textQuery || "Non-Recyclable Item",
+          category: "Trash",
+          bin: "General Landfill Trash",
+          decomp: "500+ Years",
+          impactScore: 68,
+          prepTip: "Keep out of blue recycling bins to prevent contaminating clean paper and plastics.",
+          upcycle: "Consider switching to a reusable container or mug next time to save Eco Points!"
+        };
+      }
+      return {
+        name: queryOrPreset.textQuery || "Clean Recyclable Container",
+        category: "Recycle",
+        bin: "Blue Curbside Recycling Bin",
+        decomp: "50 to 450 Years",
+        impactScore: 89,
+        prepTip: "Rinse out food residue, shake dry, and place loosely (never bagged) into your recycling bin.",
+        upcycle: "Wash and reuse as a desk organizer, travel container, or craft supply holder."
+      };
+    }
+
+    async function analyzeWasteItem(target) {
+      const laser = document.getElementById('scanner-laser');
+      const loader = document.getElementById('scanner-loading');
+      const resultCard = document.getElementById('scan-result-card');
+
+      laser.classList.remove('hidden');
+      loader.classList.remove('hidden');
+      resultCard.classList.add('hidden');
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          category: { type: "STRING", description: "One of: Recycle, Compost, E-Waste, Hazardous, Trash" },
+          bin: { type: "STRING" },
+          decomp: { type: "STRING" },
+          impactScore: { type: "INTEGER" },
+          prepTip: { type: "STRING" },
+          upcycle: { type: "STRING" }
+        },
+        required: ["name", "category", "bin", "decomp", "impactScore", "prepTip", "upcycle"]
+      };
+
+      let resultData = null;
+      try {
+        const prompt = target.base64
+          ? "Identify the waste item in this photo. Classify into Recycle, Compost, E-Waste, Hazardous, or Trash, give the exact bin, decomposition time, eco impact score (1-100), preparation tip, and a creative upcycling idea."
+          : `Analyze this waste item: "${target.preset ? target.preset.name : target.textQuery}". Classify into Recycle, Compost, E-Waste, Hazardous, or Trash, give the exact bin, decomposition time, eco impact score (1-100), preparation tip, and a creative upcycling idea.`;
+
+        resultData = await callGemini({
+          prompt,
+          systemInstruction: "You are Mr. Green's AI Waste Vision Scanner. Be accurate, practical, and concise.",
+          base64Image: target.base64 || null,
+          mimeType: target.mimeType || "image/jpeg",
+          jsonSchema: schema
+        });
+      } catch (err) {
+        await new Promise((r) => setTimeout(r, 700));
+        resultData = generateOfflineScanFallback(target);
+      }
+
+      laser.classList.add('hidden');
+      loader.classList.add('hidden');
+
+      // Render Result Card
+      const badgeEl = document.getElementById('res-bin-badge');
+      const cat = (resultData.category || "").toLowerCase();
+      if (cat.includes("recycl")) {
+        badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-sky-100 text-sky-800 border-sky-300";
+        badgeEl.textContent = `♻️ ${resultData.category}`;
+      } else if (cat.includes("compost")) {
+        badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-300";
+        badgeEl.textContent = `🌱 ${resultData.category}`;
+      } else if (cat.includes("e-waste")) {
+        badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-purple-100 text-purple-800 border-purple-300";
+        badgeEl.textContent = `🔌 ${resultData.category}`;
+      } else if (cat.includes("hazard")) {
+        badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-rose-100 text-rose-800 border-rose-300";
+        badgeEl.textContent = `⚠️ ${resultData.category}`;
+      } else {
+        badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-slate-200 text-slate-800 border-slate-300";
+        badgeEl.textContent = `🗑️ ${resultData.category}`;
+      }
+
+      document.getElementById('res-item-name').textContent = resultData.name;
+      document.getElementById('res-impact-score').textContent = `${resultData.impactScore} / 100`;
+      document.getElementById('res-bin-detail').textContent = resultData.bin;
+      document.getElementById('res-decomp-time').textContent = resultData.decomp;
+      document.getElementById('res-prep-tip').textContent = resultData.prepTip;
+      document.getElementById('res-upcycle-idea').textContent = resultData.upcycle;
+
+      resultCard.classList.remove('hidden');
+      appState.itemsScanned += 1;
+      awardEcoPoints(25, `Scanned: ${resultData.name}`);
+    }
+
+    // ========================================================================
+    // 5. MR. GREEN AI ASSISTANT (CHAT)
+    // ========================================================================
+    let chatBonusClaimed = false;
+    let chatPending = false;
+    const chatHistory = [];
+
+    function appendChatBubble(role, text) {
+      const box = document.getElementById('chat-messages-box');
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex items-end gap-2 animate-pop ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      if (role === 'assistant') {
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-xs shadow">🌱</div>
+          <div class="max-w-[82%] rounded-2xl rounded-bl-sm px-4 py-3 text-sm leading-relaxed bg-white text-slate-700 border border-emerald-100 shadow-2xs whitespace-pre-line">${escapeHTML(text)}</div>
+        `;
+      } else if (role === 'error') {
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed bg-amber-50 text-amber-950 border border-amber-200">${escapeHTML(text)}</div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] rounded-2xl rounded-br-sm px-4 py-3 text-sm leading-relaxed bg-emerald-600 text-white font-medium shadow-2xs whitespace-pre-line">${escapeHTML(text)}</div>
+        `;
+      }
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, (tag) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    function sendQuickChat(text) {
+      if (chatPending) return;
+      const input = document.getElementById('chat-input');
+      input.value = text;
+      input.form.requestSubmit();
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const query = input.value.trim();
+      if (!query || chatPending) return;
+
+      const controls = document.querySelectorAll('#chat-send, #chat-quick-prompts button');
+      const question = { role: 'user', text: query };
+      chatPending = true;
+      controls.forEach((button) => { button.disabled = true; });
+
+      input.value = "";
+      playSound('pop');
+      appendChatBubble('user', query);
+
+      const avatar = document.getElementById('chat-avatar-box');
+      const status = document.getElementById('chat-status-text');
+      const readyStatus = status.textContent;
+      avatar.textContent = "🤔";
+      avatar.classList.add('scale-110');
+      status.textContent = "Mr. Green is thinking...";
+
+      // Typing indicator bubble
+      const box = document.getElementById('chat-messages-box');
+      const typingEl = document.createElement('div');
+      typingEl.setAttribute('aria-hidden', 'true');
+      typingEl.className = "flex items-center gap-2";
+      typingEl.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">🌱</div>
+        <div class="bg-white border border-emerald-100 rounded-2xl px-4 py-2.5 flex gap-1">
+          <span class="w-2 h-2 bg-emerald-400 rounded-full animate-bounce"></span>
+          <span class="w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.15s]"></span>
+          <span class="w-2 h-2 bg-emerald-600 rounded-full animate-bounce [animation-delay:0.3s]"></span>
+        </div>`;
+      box.appendChild(typingEl);
+      box.scrollTop = box.scrollHeight;
+
+      let replyText;
+      let failureMessage = "Mr. Green couldn’t respond right now. Please try again.";
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: [...chatHistory, question] }),
+          signal: AbortSignal.timeout(22_000),
+        });
+        if (response.status === 429) failureMessage = "Too many messages in a short time. Give it a minute, then try again.";
+        if (!response.ok) throw new Error('Chat unavailable');
+        const data = await response.json();
+        if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Empty reply');
+        replyText = data.reply.trim();
+      } catch {
+        if (!input.value) input.value = query;
+      } finally {
+        typingEl.remove();
+        avatar.textContent = "🌱";
+        avatar.classList.remove('scale-110');
+        status.textContent = readyStatus;
+        chatPending = false;
+        controls.forEach((button) => { button.disabled = false; });
+      }
+
+      if (!replyText) {
+        appendChatBubble('error', failureMessage);
+        return;
+      }
+
+      chatHistory.push(question, { role: 'assistant', text: replyText.slice(0, 6_000) });
+      if (chatHistory.length > 8) chatHistory.splice(0, 2);
+      appendChatBubble('assistant', replyText);
+
+      if (!chatBonusClaimed) {
+        chatBonusClaimed = true;
+        awardEcoPoints(10, "Chatted with Mr. Green AI!");
+      }
+    }
+
+    // ========================================================================
+    // 6. 'BIN BLITZ' ARCADE MINI-GAME (HTML5 CANVAS)
+    // ========================================================================
+    const ARCADE_ITEMS = [
+      { name: "Plastic Bottle", emoji: "🧴", bin: "recycle" },
+      { name: "Aluminum Can", emoji: "🥫", bin: "recycle" },
+      { name: "Newspaper", emoji: "📰", bin: "recycle" },
+      { name: "Glass Jar", emoji: "🫙", bin: "recycle" },
+      { name: "Banana Peel", emoji: "🍌", bin: "compost" },
+      { name: "Apple Core", emoji: "🍎", bin: "compost" },
+      { name: "Coffee Grounds", emoji: "☕", bin: "compost" },
+      { name: "Autumn Leaves", emoji: "🍂", bin: "compost" },
+      { name: "Old Phone", emoji: "📱", bin: "ewaste" },
+      { name: "Dead Battery", emoji: "🔋", bin: "ewaste" },
+      { name: "Broken Laptop", emoji: "💻", bin: "ewaste" },
+      { name: "Tangled Cord", emoji: "🔌", bin: "ewaste" },
+      { name: "Styrofoam Cup", emoji: "🥤", bin: "trash" },
+      { name: "Chip Wrapper", emoji: "🛍️", bin: "trash" },
+      { name: "Broken Mug", emoji: "☕", bin: "trash" },
+      { name: "Dirty Tissue", emoji: "🧻", bin: "trash" }
+    ];
+
+    const BINS_META = [
+      { id: "recycle", label: "Recycle", emoji: "♻️", color: "#0ea5e9" },
+      { id: "compost", label: "Compost", emoji: "🌱", color: "#10b981" },
+      { id: "ewaste",  label: "E-Waste", emoji: "🔌", color: "#9333ea" },
+      { id: "trash",   label: "Trash",   emoji: "🗑️", color: "#475569" }
+    ];
+
+    let gameRunning = false;
+    let gameAnimFrame = null;
+    let gameCountdownInterval = null;
+    let gameTimerInterval = null;
+    let gameScore = 0;
+    let gameLives = 3;
+    let gameCombo = 0;
+    let gameTimeLeft = 45;
+    let fallingItem = null;
+    let arcadeDeck = [];
+    let particles = [];
+    let floatingTexts = [];
+
+    function shuffled(items) {
+      const deck = [...items];
+      for (let index = deck.length - 1; index > 0; index -= 1) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [deck[index], deck[other]] = [deck[other], deck[index]];
+      }
+      return deck;
+    }
+
+    function spawnFallingItem(canvasWidth) {
+      if (!arcadeDeck.length) {
+        arcadeDeck = shuffled(ARCADE_ITEMS);
+        const lastIndex = arcadeDeck.length - 1;
+        if (arcadeDeck[lastIndex].name === fallingItem?.name) {
+          [arcadeDeck[lastIndex], arcadeDeck[0]] = [arcadeDeck[0], arcadeDeck[lastIndex]];
+        }
+      }
+      const template = arcadeDeck.pop();
+      const speed = 1.6 + Math.min(3.2, gameScore / 140);
+      fallingItem = {
+        ...template,
+        x: Math.max(65, Math.min(canvasWidth - 65, canvasWidth * (0.25 + Math.random() * 0.5))),
+        y: 35,
+        vy: speed
+      };
+    }
+
+    function createBurstParticles(x, y, color) {
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16;
+        const spd = 2 + Math.random() * 4;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 1.5,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function addFloatingScoreText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1 });
+    }
+
+    function updateGameHUD() {
+      document.getElementById('game-lives-display').textContent = "❤️".repeat(Math.max(0, gameLives)) + "🖤".repeat(Math.max(0, 3 - gameLives));
+      document.getElementById('game-score-display').textContent = gameScore;
+      document.getElementById('game-timer-display').textContent = `${gameTimeLeft}s`;
+      const comboBadge = document.getElementById('game-combo-badge');
+      if (gameCombo >= 2) {
+        comboBadge.textContent = `${gameCombo}x COMBO! 🔥`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+    }
+
+    function startBinBlitz() {
+      if (gameRunning || gameCountdownInterval !== null) return;
+      playSound('pop');
+      document.getElementById('game-start-screen').classList.add('hidden');
+      document.getElementById('game-over-screen').classList.add('hidden');
+      document.getElementById('game-active-arena').classList.remove('hidden');
+
+      const canvas = document.getElementById('bin-blitz-canvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 600;
+      canvas.height = rect.height || 340;
+
+      gameScore = 0;
+      gameLives = 3;
+      gameCombo = 0;
+      gameTimeLeft = 45;
+      particles = [];
+      floatingTexts = [];
+      updateGameHUD();
+
+      const countdown = document.getElementById('game-countdown');
+      const countdownNumber = document.getElementById('game-countdown-number');
+      const status = document.getElementById('game-countdown-status');
+      let secondsLeft = 3;
+      countdownNumber.textContent = secondsLeft;
+      countdown.classList.remove('hidden');
+      status.textContent = 'Round starts in 3 seconds.';
+      gameCountdownInterval = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+          countdownNumber.textContent = secondsLeft;
+          return;
+        }
+        clearInterval(gameCountdownInterval);
+        gameCountdownInterval = null;
+        countdown.classList.add('hidden');
+        status.textContent = 'Round started.';
+        beginBinBlitzRound(canvas);
+      }, 1000);
+    }
+
+    function beginBinBlitzRound(canvas) {
+      playSound('success');
+      gameRunning = true;
+      document.getElementById('game-sort-controls').disabled = false;
+
+      spawnFallingItem(canvas.width);
+
+      clearInterval(gameTimerInterval);
+      gameTimerInterval = setInterval(() => {
+        if (!gameRunning) return;
+        gameTimeLeft -= 1;
+        updateGameHUD();
+        if (gameTimeLeft <= 0) {
+          endBinBlitz();
+        }
+      }, 1000);
+
+      // Click directly on canvas bins
+      canvas.onclick = (e) => {
+        if (!gameRunning) return;
+        const bounds = canvas.getBoundingClientRect();
+        const clickX = e.clientX - bounds.left;
+        const binIndex = Math.floor((clickX / bounds.width) * 4);
+        if (BINS_META[binIndex]) {
+          sortActiveFallingItem(BINS_META[binIndex].id);
+        }
+      };
+
+      cancelAnimationFrame(gameAnimFrame);
+      gameLoop();
+    }
+
+    function stopBinBlitzLoop() {
+      gameRunning = false;
+      clearInterval(gameCountdownInterval);
+      gameCountdownInterval = null;
+      clearInterval(gameTimerInterval);
+      cancelAnimationFrame(gameAnimFrame);
+      document.getElementById('game-countdown').classList.add('hidden');
+      document.getElementById('game-countdown-status').textContent = '';
+      document.getElementById('game-sort-controls').disabled = true;
+    }
+
+    function endBinBlitz() {
+      stopBinBlitzLoop();
+      document.getElementById('game-active-arena').classList.add('hidden');
+      document.getElementById('game-over-screen').classList.remove('hidden');
+
+      if (gameScore > appState.highScore) {
+        appState.highScore = gameScore;
+      }
+      const ptsEarned = Math.max(10, Math.round(gameScore / 5));
+      document.getElementById('game-final-score').textContent = `Final Score: ${gameScore}`;
+      document.getElementById('game-earned-pts').textContent = `+${ptsEarned} Eco Points Earned!`;
+      awardEcoPoints(ptsEarned, `Bin Blitz Score: ${gameScore}`);
+    }
+
+    function sortActiveFallingItem(selectedBin) {
+      if (!gameRunning || !fallingItem) return;
+      const canvas = document.getElementById('bin-blitz-canvas');
+      const binIdx = BINS_META.findIndex((b) => b.id === selectedBin);
+      const binCenterX = ((binIdx + 0.5) * canvas.width) / 4;
+      const binTopY = canvas.height - 68;
+
+      if (selectedBin === fallingItem.bin) {
+        playSound('pop');
+        gameCombo += 1;
+        const bonus = Math.min(25, Math.floor(gameCombo / 3) * 5);
+        const gained = 10 + bonus;
+        gameScore += gained;
+        if (gameCombo % 5 === 0) {
+          gameTimeLeft += 3; // Bonus time every 5 streak!
+          addFloatingScoreText(binCenterX, binTopY - 25, `+${gained} & +3s!`, "#fde047");
+        } else {
+          addFloatingScoreText(binCenterX, binTopY - 20, `+${gained}`, "#6ee7b7");
+        }
+        createBurstParticles(binCenterX, binTopY, BINS_META[binIdx].color);
+        spawnFallingItem(canvas.width);
+      } else {
+        playSound('error');
+        gameCombo = 0;
+        gameLives -= 1;
+        addFloatingScoreText(fallingItem.x, fallingItem.y, `Wrong! (${fallingItem.bin.toUpperCase()})`, "#fda4af");
+        if (gameLives <= 0) {
+          updateGameHUD();
+          endBinBlitz();
+          return;
+        }
+        spawnFallingItem(canvas.width);
+      }
+      updateGameHUD();
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+      const canvas = document.getElementById('bin-blitz-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Draw 4 Bins at bottom
+      const binW = W / 4;
+      const binH = 66;
+      BINS_META.forEach((b, idx) => {
+        const bx = idx * binW + 4;
+        const by = H - binH - 4;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, binW - 8, binH, 14);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 18px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(b.emoji, idx * binW + binW / 2, by + 28);
+        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.fillText(b.label, idx * binW + binW / 2, by + 50);
+      });
+
+      // Update & Draw Falling Waste Item Card
+      if (fallingItem) {
+        fallingItem.y += fallingItem.vy;
+
+        // Pill card behind falling item
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(fallingItem.x - 62, fallingItem.y - 34, 124, 72, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "34px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(fallingItem.emoji, fallingItem.x, fallingItem.y + 4);
+
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.fillText(fallingItem.name, fallingItem.x, fallingItem.y + 26);
+
+        // Missed if it hits bins
+        if (fallingItem.y + 36 >= H - binH) {
+          playSound('error');
+          gameCombo = 0;
+          gameLives -= 1;
+          addFloatingScoreText(fallingItem.x, H - binH - 20, "Missed!", "#fda4af");
+          updateGameHUD();
+          if (gameLives <= 0) {
+            endBinBlitz();
+            return;
+          }
+          spawnFallingItem(W);
+        }
+      }
+
+      // Particles
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life -= 0.035;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      particles = particles.filter((p) => p.life > 0);
+      ctx.globalAlpha = 1;
+
+      // Floating Score Text
+      floatingTexts.forEach((ft) => {
+        ft.y -= 1.1;
+        ft.life -= 0.025;
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillStyle = ft.color;
+        ctx.font = "900 14px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
+      ctx.globalAlpha = 1;
+
+      gameAnimFrame = requestAnimationFrame(gameLoop);
+    }
+
+    // Keyboard controls for Bin Blitz
+    window.addEventListener('keydown', (e) => {
+      if (!gameRunning) return;
+      if (e.key === '1' || e.key === 'ArrowLeft')  { e.preventDefault(); sortActiveFallingItem('recycle'); }
+      if (e.key === '2' || e.key === 'ArrowUp')    { e.preventDefault(); sortActiveFallingItem('compost'); }
+      if (e.key === '3' || e.key === 'ArrowDown')  { e.preventDefault(); sortActiveFallingItem('ewaste'); }
+      if (e.key === '4' || e.key === 'ArrowRight') { e.preventDefault(); sortActiveFallingItem('trash'); }
+    });
+
+    // ========================================================================
+    // 7. 'ECO IQ CHALLENGE' 8-QUESTION WASTE QUIZ
+    // ========================================================================
+    const QUIZ_BANK = [
+      {
+        q: "Can you put a greasy pizza box directly into the recycling bin?",
+        options: [
+          "Yes, all cardboard is 100% recyclable",
+          "No, grease ruins paper pulp—recycle only the clean top lid!",
+          "Only if you wash it with dish soap first",
+          "Yes, if you fold it into triangles"
+        ],
+        correct: 1,
+        exp: "Grease and cheese oil contaminate paper fibers during pulping! Tear off the clean top lid to recycle, and compost or trash the greasy bottom."
+      },
+      {
+        q: "How long does a standard plastic water bottle take to decompose in a landfill?",
+        options: ["10 to 20 years", "50 years", "Around 450 years", "5 years"],
+        correct: 2,
+        exp: "Plastic bottles take roughly 450 years to break down into microplastics. Recycling or carrying a reusable bottle makes a massive impact!"
+      },
+      {
+        q: "Should you stomp aluminum cans completely flat before single-stream recycling?",
+        options: [
+          "No! Optical 3D sorters identify uncrushed cans more accurately",
+          "Yes, flatten them as thin as paper",
+          "Only if they are painted green",
+          "Aluminum cannot be recycled"
+        ],
+        correct: 0,
+        exp: "Modern recycling centers use automated 3D sorters! Flattened cans can accidentally get sorted with flat paper instead of metals."
+      },
+      {
+        q: "Which of these items belongs in E-Waste rather than regular trash?",
+        options: [
+          "Wooden pencil",
+          "Musical greeting card with a tiny battery",
+          "Cotton t-shirt",
+          "Cardboard egg carton"
+        ],
+        correct: 1,
+        exp: "Singing greeting cards contain button-cell batteries and microchips! Always remove the electronic module for e-waste drop-off."
+      },
+      {
+        q: "What happens when plastic grocery bags are tossed into curbside recycling bins?",
+        options: [
+          "They turn into new glass bottles",
+          "They jam and break spinning sorting machinery ('tanglers')",
+          "They dissolve in water",
+          "Nothing, they are the easiest item to sort"
+        ],
+        correct: 1,
+        exp: "Plastic film wraps tightly around sorting gears at recycling facilities, forcing workers to shut down machines. Return clean bags to grocery store drop-offs!"
+      },
+      {
+        q: "Which pair of materials can be recycled infinitely without losing purity or strength?",
+        options: [
+          "Office printer paper & tissue",
+          "Plastic yogurt tubs & straws",
+          "Glass and Aluminum",
+          "Styrofoam & bubble wrap"
+        ],
+        correct: 2,
+        exp: "Both glass and aluminum can be melted down and reformed forever with zero loss in quality!"
+      },
+      {
+        q: "Are shiny thermal paper store receipts recyclable?",
+        options: [
+          "Yes, they are standard paper",
+          "No, they are coated with BPA/BPS chemicals and belong in trash",
+          "Yes, in the compost bin",
+          "Only if longer than 12 inches"
+        ],
+        correct: 1,
+        exp: "Thermal receipts are coated with heat-sensitive chemical dyes (like BPA/BPS) that contaminate recycled paper pulp. Opt for digital receipts!"
+      },
+      {
+        q: "What does the term 'Wishcycling' mean?",
+        options: [
+          "Making a wish while riding a bicycle",
+          "Tossing non-recyclable items in the recycling bin hoping they'll be recycled",
+          "Upcycling old jeans into tote bags",
+          "Donating books to libraries"
+        ],
+        correct: 1,
+        exp: "Wishcycling happens when well-meaning people toss garden hoses, ceramics, or dirty plastics into recycling—which actually contaminates good recyclables!"
+      }
+    ];
+
+    const PRACTICE_QUESTIONS = [
+      {
+        q: "A shirt is missing a button but still fits. What keeps it useful with the least waste?",
+        options: ["Sew on a replacement button", "Throw it away", "Buy an identical shirt", "Put it in paper recycling"],
+        correct: 0,
+        exp: "A small repair keeps the shirt wearable and avoids replacing it."
+      },
+      {
+        q: "What should you do before shopping if you want to waste less food?",
+        options: ["Buy everything on sale", "Check what you already have and plan meals around it", "Skip making a list", "Only buy the largest packs"],
+        correct: 1,
+        exp: "Checking your kitchen first helps you use food you already have and avoid buying duplicates."
+      },
+      {
+        q: "Which of these is a source of dry material for a backyard compost pile?",
+        options: ["Glass jars", "Plastic bags", "Dry leaves", "Aluminum cans"],
+        correct: 2,
+        exp: "Dry leaves are a carbon-rich material that helps balance wetter scraps in a compost pile."
+      },
+      {
+        q: "You need a tool for one quick project. What avoids buying something you might never use again?",
+        options: ["Buy a whole toolkit", "Borrow the tool", "Buy a spare, too", "Replace the project item instead"],
+        correct: 1,
+        exp: "Borrowing lets several people get use out of the same tool instead of each buying one."
+      },
+      {
+        q: "Which habit cuts down on disposable drink containers during the school day?",
+        options: ["Buying drinks in smaller bottles", "Taking two paper cups", "Ordering a drink with no straw", "Refilling a reusable bottle"],
+        correct: 3,
+        exp: "A reusable bottle can be refilled instead of opening a new disposable container each time."
+      },
+      {
+        q: "Your headphones still work, but you no longer use them. How can you keep them in use?",
+        options: ["Hide them in a drawer", "Give them to someone who needs them", "Put them in the paper bin", "Break them down into smaller pieces"],
+        correct: 1,
+        exp: "Passing on working electronics lets someone use them without buying a replacement."
+      },
+      {
+        q: "What helps you remember to eat leftovers before they get forgotten in the fridge?",
+        options: ["Keep them visible and plan when to eat them", "Store them behind newer food", "Leave them out on the counter", "Buy another meal for tomorrow"],
+        correct: 0,
+        exp: "Keeping leftovers visible gives you a useful reminder to use them at the next planned meal."
+      },
+      {
+        q: "What should you check if you're unsure whether an item belongs in your recycling bin?",
+        options: ["Its color", "Whether it fits through the lid", "Your local recycling program's accepted-items list", "Whether it feels heavy"],
+        correct: 2,
+        exp: "Recycling programs accept different materials, so check the guide for where you live."
+      }
+    ];
+
+    const QUIZ_TOPICS = [
+      { id: 'compost', label: 'Compost & Soil' },
+      { id: 'reuse', label: 'Repair & Reuse' },
+      { id: 'food-waste', label: 'Food Waste' },
+      { id: 'recycling', label: 'Recycling & Sorting' },
+      { id: 'electronics', label: 'Electronics' },
+      { id: 'packaging', label: 'Less Packaging' }
+    ];
+    const AI_QUIZ_LENGTH = 5;
+    let quizTopicIdx = Math.floor(Math.random() * QUIZ_TOPICS.length);
+    let recentQuizQuestions = [];
+    let quizRound = [];
+    let quizMode = 'classic';
+    let quizPending = false;
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizAnswered = false;
+    let quizSeconds = 20;
+    let quizTimerId = null;
+
+    function startQuizTimer() {
+      clearInterval(quizTimerId);
+      if (quizAnswered || document.getElementById('view-quiz').classList.contains('hidden') ||
+          document.getElementById('quiz-active-container').classList.contains('hidden')) return;
+
+      quizTimerId = setInterval(() => {
+        quizSeconds -= 1;
+        document.getElementById('quiz-timer-text').textContent = `⏱️ ${quizSeconds}s`;
+        if (quizSeconds <= 0) selectQuizAnswer(-1);
+      }, 1000);
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      quizSeconds = 20;
+
+      const current = quizRound[quizIdx];
+      document.getElementById('quiz-progress-label').textContent = `Q ${quizIdx + 1} / ${quizRound.length}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIdx + 1) / quizRound.length) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = current.q;
+      document.getElementById('quiz-feedback-box').classList.add('hidden');
+      document.getElementById('quiz-timer-text').textContent = `⏱️ ${quizSeconds}s`;
+
+      const streakPill = document.getElementById('quiz-streak-pill');
+      if (quizStreak >= 2) {
+        streakPill.textContent = `🔥 ${quizStreak} Streak`;
+        streakPill.classList.remove('hidden');
+      } else {
+        streakPill.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('quiz-options-list');
+      listEl.replaceChildren(...current.options.map((option, index) => {
+        const button = document.createElement('button');
+        const label = document.createElement('span');
+        button.type = 'button';
+        button.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 bg-slate-50 hover:bg-emerald-50/80 border-slate-200 text-slate-700 text-sm font-semibold transition-all flex items-center justify-between gap-3 cursor-pointer';
+        label.textContent = option;
+        button.append(label);
+        button.addEventListener('click', () => selectQuizAnswer(index));
+        return button;
+      }));
+
+      startQuizTimer();
+    }
+
+    function selectQuizAnswer(selectedIdx) {
+      if (quizAnswered || !quizRound.length) return;
+      quizAnswered = true;
+      clearInterval(quizTimerId);
+
+      const current = quizRound[quizIdx];
+      const isCorrect = selectedIdx === current.correct;
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.correct) {
+          btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 bg-emerald-100 border-emerald-500 text-emerald-950 text-sm font-extrabold flex items-center justify-between gap-3";
+          btn.append('✅');
+        } else if (idx === selectedIdx) {
+          btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 bg-rose-100 border-rose-400 text-rose-900 text-sm font-bold flex items-center justify-between gap-3";
+          btn.append('❌');
+        } else {
+          btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 bg-slate-50 border-slate-100 text-slate-400 text-sm opacity-65";
+        }
+      });
+
+      const heading = document.getElementById('quiz-feedback-heading');
+      if (isCorrect) {
+        playSound('success');
+        quizScore += 1;
+        quizStreak += 1;
+        heading.textContent = quizStreak >= 2 ? `Spot On! 🔥 ${quizStreak}x Streak! (+15 pts)` : "Spot On! (+15 pts)";
+      } else {
+        playSound('error');
+        quizStreak = 0;
+        heading.textContent = selectedIdx === -1 ? "Time's Up! Here's the Eco Fact:" : "Good Try! Here's Why:";
+      }
+
+      document.getElementById('quiz-feedback-explanation').textContent = current.exp;
+      document.getElementById('quiz-next-btn').textContent =
+        quizIdx + 1 === quizRound.length ? "See My Eco IQ Results 🏆" : "Next Question ➔";
+      document.getElementById('quiz-feedback-box').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (!quizAnswered || document.getElementById('quiz-active-container').classList.contains('hidden')) return;
+      playSound('pop');
+      if (quizIdx + 1 < quizRound.length) {
+        quizIdx += 1;
+        renderQuizQuestion();
+      } else {
+        document.getElementById('quiz-active-container').classList.add('hidden');
+        document.getElementById('quiz-results-container').classList.remove('hidden');
+
+        const reward = quizScore * 15;
+        document.getElementById('quiz-final-score').textContent = `${quizScore} / ${quizRound.length} Correct!`;
+        document.getElementById('quiz-final-reward').textContent = `+${reward} Eco Points`;
+        document.getElementById('quiz-final-message').textContent =
+          quizScore / quizRound.length >= 0.8
+            ? "Phenomenal! You are a certified Eco Genius! 🌍✨"
+            : quizScore / quizRound.length >= 0.5
+            ? "Nice work! Try another round to put more eco knowledge to the test. 🌱"
+            : "Great warm-up! Try another round to build your eco knowledge. 💪";
+
+        if (reward > 0) {
+          awardEcoPoints(reward, `Eco IQ Quiz: ${quizScore}/${quizRound.length}`);
+        }
+      }
+    }
+
+    function restartQuiz() {
+      if (quizPending) return;
+      startQuizRound(shuffled(QUIZ_BANK), 'classic', 'Classic Quiz');
+    }
+
+    function showQuizMenu() {
+      clearInterval(quizTimerId);
+      document.getElementById('quiz-start-container').classList.remove('hidden');
+      document.getElementById('quiz-active-container').classList.add('hidden');
+      document.getElementById('quiz-results-container').classList.add('hidden');
+    }
+
+    function startQuizRound(questions, mode, label, note = '') {
+      quizRound = questions.map((question) => {
+        const order = shuffled(question.options.map((option, index) => index));
+        return { ...question, options: order.map((index) => question.options[index]), correct: order.indexOf(question.correct) };
+      });
+      playSound('pop');
+      quizMode = mode;
+      quizIdx = 0;
+      quizScore = 0;
+      quizStreak = 0;
+      document.getElementById('quiz-round-label').textContent = label;
+      const noteEl = document.getElementById('quiz-round-note');
+      noteEl.textContent = note;
+      noteEl.classList.toggle('hidden', !note);
+      document.getElementById('quiz-replay-btn').textContent = mode === 'ai' ? 'Generate Another AI Quiz' : 'Play Classic Again';
+      document.getElementById('quiz-start-container').classList.add('hidden');
+      document.getElementById('quiz-results-container').classList.add('hidden');
+      document.getElementById('quiz-active-container').classList.remove('hidden');
+      renderQuizQuestion();
+      recentQuizQuestions = [...recentQuizQuestions, ...questions.map(quizQuestionKey)].slice(-AI_QUIZ_LENGTH * 2);
+    }
+
+    function replayQuiz() {
+      if (quizMode === 'ai') generateQuiz();
+      else restartQuiz();
+    }
+
+    function quizQuestionKey(question) {
+      return question.q.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    }
+
+    async function generateQuiz() {
+      if (quizPending) return;
+      quizPending = true;
+      showQuizMenu();
+      const topic = QUIZ_TOPICS[quizTopicIdx];
+      quizTopicIdx = (quizTopicIdx + 1) % QUIZ_TOPICS.length;
+      const generationButton = document.getElementById('quiz-generate-btn');
+      const classicButton = document.getElementById('quiz-classic-btn');
+      const status = document.getElementById('quiz-load-status');
+      generationButton.disabled = true;
+      classicButton.disabled = true;
+      status.textContent = `Writing five questions about ${topic.label.toLowerCase()}…`;
+
+      try {
+        const response = await fetch('/api/quiz', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: topic.id }),
+          signal: AbortSignal.timeout(18_000)
+        });
+        if (!response.ok) throw new Error('Quiz unavailable');
+        const { questions } = await response.json();
+        if (!Array.isArray(questions) || questions.length !== AI_QUIZ_LENGTH ||
+            questions.some((question) => recentQuizQuestions.includes(quizQuestionKey(question)))) {
+          throw new Error('No fresh quiz');
+        }
+        startQuizRound(questions, 'ai', `AI Quiz · ${topic.label}`);
+      } catch {
+        const questions = shuffled([...PRACTICE_QUESTIONS, ...QUIZ_BANK]
+          .filter((question) => !recentQuizQuestions.includes(quizQuestionKey(question)))).slice(0, AI_QUIZ_LENGTH);
+        startQuizRound(questions, 'ai', 'Practice Quiz', 'No fresh AI round was available. Here’s a mixed practice round instead.');
+      } finally {
+        quizPending = false;
+        generationButton.disabled = false;
+        classicButton.disabled = false;
+        status.textContent = '';
+      }
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateGlobalUI();
+      const view = new URLSearchParams(window.location.search).get('view');
+      if (view === 'game') document.getElementById('intro-splash').classList.add('hidden');
+      switchTab(view === 'chat' || view === 'game' ? view : 'home');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "mr-green",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@netlify/server": "^0.1.6"
+  }
+}
