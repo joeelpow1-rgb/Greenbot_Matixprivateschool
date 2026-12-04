@@ -1,35 +1,34 @@
 import { randomUUID } from 'node:crypto';
-import { getDatabase as getNetlifyDatabase } from '@netlify/database';
-import { and, eq, sql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/netlify-db';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { avatarWallets } from '../../db/schema.ts';
 import { avatarCatalog } from '../../public/avatar-catalog.mjs';
+import { MAX_POINTS } from '../../public/progress-state.mjs';
+import { ACCOUNT_HEADER, isUuid, readCookie, verifyAccount } from './account-identity.mjs';
+import { getDatabase as openDatabase } from './database.mjs';
 
 const COOKIE_NAME = 'mr_green_avatar';
-const MAX_POINTS = 1_000_000_000;
-const profileFields = {
+export const profileFields = {
   earnedPoints: avatarWallets.earnedPoints,
   spentPoints: avatarWallets.spentPoints,
   ownedItems: avatarWallets.ownedItems,
   hat: avatarWallets.hat,
   shirt: avatarWallets.shirt,
 };
-let database;
 
-function getSession(request) {
-  const cookie = request.headers.get('cookie')?.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${COOKIE_NAME}=`));
-  const id = cookie?.slice(COOKIE_NAME.length + 1);
-  return /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(id ?? '') ? id : null;
+export function getGuestSession(request) {
+  const id = readCookie(request, COOKIE_NAME);
+  return isUuid(id) ? id : null;
 }
 
-function profileCookie(request, id) {
+export function profileCookie(request, id) {
   const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
-  return `${COOKIE_NAME}=${id}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict${secure}`;
+  return `${COOKIE_NAME}=${id ?? ''}; Path=/; Max-Age=${id ? 31536000 : 0}; HttpOnly; SameSite=Strict${secure}`;
 }
 
-export async function handleAvatarShop(request, { json, readJson, getDatabase = () => database ??= drizzle({ client: getNetlifyDatabase() }) }) {
-  const session = getSession(request);
-  if (request.method === 'GET' && !session) return json({ profile: null });
+export async function handleAvatarShop(request, { json, readJson, getDatabase = openDatabase }) {
+  const accountRequest = request.headers.has(ACCOUNT_HEADER);
+  const session = accountRequest ? null : getGuestSession(request);
+  if (request.method === 'GET' && !accountRequest && !session) return json({ profile: null });
 
   let action;
   let item;
@@ -52,7 +51,7 @@ export async function handleAvatarShop(request, { json, readJson, getDatabase = 
     earnedPoints = body?.earnedPoints;
     item = avatarCatalog.find(({ id }) => id === body?.itemId);
     slot = body?.slot;
-    if ((action === 'sync' || action === 'buy') &&
+    if (!accountRequest && (action === 'sync' || action === 'buy') &&
         (!Number.isSafeInteger(earnedPoints) || earnedPoints < 0 || earnedPoints > MAX_POINTS)) {
       return json({ error: 'The points balance could not be read.' }, 400);
     }
@@ -60,32 +59,35 @@ export async function handleAvatarShop(request, { json, readJson, getDatabase = 
         (['buy', 'equip'].includes(action) && !item) || (action === 'remove' && !['hat', 'shirt'].includes(slot))) {
       return json({ error: 'Choose an item from the shop.' }, 400);
     }
-    if (action !== 'sync' && !session) return json({ error: 'Reconnect to the shop and try again.' }, 409);
+    if (action !== 'sync' && !accountRequest && !session) return json({ error: 'Reconnect to the shop and try again.' }, 409);
   } else if (request.method !== 'GET') {
     return json({ error: 'Use GET or POST.' }, 405, { Allow: 'GET, POST' });
   }
 
   try {
+    const account = accountRequest ? await verifyAccount(request) : null;
+    if (accountRequest && !account) return json({ error: 'Sign in again to open your account’s closet.' }, 401);
     const db = getDatabase();
-    const forSession = eq(avatarWallets.id, session);
+    const forSession = account ? eq(avatarWallets.accountId, account)
+      : and(eq(avatarWallets.id, session), isNull(avatarWallets.accountId));
     const findProfile = async () => (await db.select(profileFields).from(avatarWallets).where(forSession))[0] ?? null;
 
-    if (request.method === 'GET') return json({ profile: await findProfile() });
+    if (request.method === 'GET' || (account && action === 'sync')) return json({ profile: await findProfile() });
 
     if (action === 'sync') {
-      const id = session ?? randomUUID();
-      const [profile] = await db.insert(avatarWallets).values({ id, earnedPoints })
-        .onConflictDoUpdate({
-          target: avatarWallets.id,
-          set: { earnedPoints: sql`greatest(${avatarWallets.earnedPoints}, ${earnedPoints})` },
-        }).returning(profileFields);
+      const [existing] = session ? await db.update(avatarWallets)
+        .set({ earnedPoints: sql`greatest(${avatarWallets.earnedPoints}, ${earnedPoints})` })
+        .where(forSession).returning(profileFields) : [];
+      if (existing) return json({ profile: existing }, 200, { 'Set-Cookie': profileCookie(request, session) });
+      const id = randomUUID();
+      const [profile] = await db.insert(avatarWallets).values({ id, earnedPoints }).returning(profileFields);
       return json({ profile }, 200, { 'Set-Cookie': profileCookie(request, id) });
     }
 
     if (action === 'buy') {
-      const earned = sql`greatest(${avatarWallets.earnedPoints}, ${earnedPoints})`;
+      const earned = account ? avatarWallets.earnedPoints : sql`greatest(${avatarWallets.earnedPoints}, ${earnedPoints})`;
       const [profile] = await db.update(avatarWallets).set({
-        earnedPoints: earned,
+        ...(!account && { earnedPoints: earned }),
         spentPoints: sql`${avatarWallets.spentPoints} + ${item.price}`,
         ownedItems: sql`array_append(${avatarWallets.ownedItems}, ${item.id})`,
         [item.slot]: item.id,

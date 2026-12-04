@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { check, integer, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 
 export const avatarWallets = pgTable('avatar_wallets', {
   id: uuid('id').primaryKey(),
@@ -8,6 +8,13 @@ export const avatarWallets = pgTable('avatar_wallets', {
   ownedItems: text('owned_items').array().notNull().default(sql`ARRAY[]::text[]`),
   hat: text('hat'),
   shirt: text('shirt'),
+  accountId: uuid('account_id').unique(),
+  progress: jsonb('progress'),
 }, (wallet) => [
   check('avatar_wallet_points_valid', sql`${wallet.spentPoints} >= 0 AND ${wallet.earnedPoints} >= ${wallet.spentPoints}`),
 ]);
+
+export const progressEvents = pgTable('progress_events', {
+  walletId: uuid('wallet_id').notNull().references(() => avatarWallets.id, { onDelete: 'cascade' }),
+  eventId: uuid('event_id').notNull(),
+}, (event) => [primaryKey({ columns: [event.walletId, event.eventId] })]);
