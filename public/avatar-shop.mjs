@@ -1,4 +1,5 @@
 import { avatarCatalog } from './avatar-catalog.mjs';
+import { fruitHats } from './avatar-fruit-hats.mjs';
 
 const ink = '#193f36';
 const leaf = '<path d="M-9 8Q-14-9 11-12Q13 7-5 9M-9 11 4-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>';
@@ -18,7 +19,7 @@ const hats = {
 };
 
 function drawHat(id) {
-  return `<g stroke="${ink}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">${hats[id] ?? ''}</g>`;
+  return `<g stroke="${ink}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">${hats[id] ?? fruitHats[id] ?? ''}</g>`;
 }
 
 function drawShirt(id) {
@@ -58,6 +59,8 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   const retry = document.getElementById('shop-retry');
   const avatar = document.getElementById('shop-avatar');
   const clearPreview = document.getElementById('shop-clear-preview');
+  const fruitFeature = document.getElementById('shop-fruit-feature');
+  const browseFruit = document.getElementById('shop-browse-fruit');
   const filters = [...section.querySelectorAll('[data-shop-filter]')];
   const catalog = new Map(avatarCatalog.map((item) => [item.id, item]));
   const number = new Intl.NumberFormat('en');
@@ -84,7 +87,7 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
     card.innerHTML = `
       <div class="outfit-swatch" data-color="${item.color}"><svg viewBox="${viewBox}" aria-hidden="true">${art}</svg><span></span></div>
       <div class="outfit-card-body">
-        <div class="outfit-card-meta"><span>${item.slot}</span><span>✦ ${item.price} pts</span></div>
+        <div class="outfit-card-meta"><span${item.rarity ? ` data-rarity="${item.rarity}"` : ''}>${item.rarity ?? item.slot}</span><span>✦ ${number.format(item.price)} pts</span></div>
         <h3>${item.name}</h3>
         <div class="outfit-card-actions"><button type="button" class="outfit-action"></button><button type="button" class="outfit-try" aria-pressed="false">Try on</button></div>
       </div>`;
@@ -128,18 +131,20 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
     document.getElementById('shop-balance').textContent = profile ? number.format(balance()) : '—';
     notice.textContent = message || (pending && !profile ? 'Connecting to your closet…' : '');
     retry.hidden = !unavailable || pending;
+    fruitFeature.hidden = filter !== 'all' && filter !== 'fruit';
+    browseFruit.hidden = filter === 'fruit';
 
     for (const { item, card, action, tryOn, badge } of cards) {
       const owned = owns(item);
       const equipped = profile?.[item.slot] === item.id;
       const short = item.price - balance();
-      card.hidden = !(filter === 'all' || filter === item.slot || (filter === 'owned' && owned));
+      card.hidden = !(filter === 'all' || filter === item.slot || filter === item.collection || (filter === 'owned' && owned));
       badge.textContent = equipped ? 'Equipped' : owned ? 'Owned' : '';
       badge.hidden = !owned;
       action.textContent = !profile ? (unavailable ? 'Unavailable' : 'Checking…')
         : equipped ? 'Remove' : owned ? 'Equip' : short > 0 ? `Need ${number.format(short)} more` : 'Unlock';
       action.setAttribute('aria-label', !profile || (!owned && short > 0) ? action.textContent
-        : equipped ? `Remove ${item.name}` : owned ? `Equip ${item.name}` : `Unlock ${item.name} for ${item.price} Eco Points`);
+        : equipped ? `Remove ${item.name}` : owned ? `Equip ${item.name}` : `Unlock ${item.name} for ${number.format(item.price)} Eco Points`);
       action.disabled = pending || unavailable || !profile || (!owned && short > 0);
       tryOn.setAttribute('aria-pressed', preview === item);
     }
@@ -185,7 +190,7 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
         if (item) {
           if (preview?.slot === item.slot) preview = null;
           message = data.alreadyOwned ? `${item.name} is already in your closet.`
-            : action === 'buy' ? `${item.name} unlocked and equipped! −${item.price} Eco Points.`
+            : action === 'buy' ? `${item.name} unlocked and equipped! −${number.format(item.price)} Eco Points.`
             : action === 'equip' ? `${item.name} equipped.` : `${item.name} removed from your avatar.`;
           playSound(action === 'buy' && !data.alreadyOwned ? 'success' : 'pop');
         }
@@ -204,6 +209,10 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   }
 
   filters.forEach((button) => button.addEventListener('click', () => setFilter(button.dataset.shopFilter)));
+  browseFruit.addEventListener('click', () => {
+    setFilter('fruit');
+    filters.find((button) => button.dataset.shopFilter === 'fruit').focus();
+  });
   document.getElementById('shop-browse').addEventListener('click', () => {
     setFilter('all');
     filters[0].focus();

@@ -114,6 +114,25 @@
 
 .outfit-notice { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .7rem; min-height: 1.85rem; color: #34634f; font-size: .76rem; font-weight: 700; }
 .outfit-notice:has(p:not(:empty)) { padding-block: .35rem; }
+.outfit-fruit-feature {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .8rem 1.25rem;
+  margin-bottom: .85rem;
+  padding: .95rem 1.15rem;
+  border: 1px solid #3d5948;
+  border-radius: 1.15rem;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, #d5e1a008 10px 11px), #273f34;
+  color: #fff9e3;
+}
+.outfit-fruit-feature .outfit-kicker { color: #f3d68b; }
+.outfit-fruit-feature h3 { margin: .18rem 0 .23rem; font: 800 1.22rem/1.2 var(--outfit-title); letter-spacing: -.035em; }
+.outfit-fruit-feature p:last-child { color: #e1e9d7; font-size: .76rem; line-height: 1.45; }
+.outfit-fruit-feature button { min-height: 2.35rem; border-radius: .7rem; padding: .4rem .7rem; background: #f3d68b; color: #273f34; font-size: .73rem; font-weight: 800; }
+.outfit-fruit-feature button:hover { background: #ffebac; }
+.outfit-fruit-feature button:focus-visible { outline-color: #ffebac; }
 .outfit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .outfit-card { min-width: 0; overflow: hidden; border: 1px solid var(--outfit-line); border-radius: 1.15rem; background: #fff; box-shadow: 0 2px 0 #e7efe6; }
 .outfit-swatch {
@@ -131,12 +150,22 @@
 .outfit-swatch[data-color='blue'] { --swatch: #dcecf7; }
 .outfit-swatch[data-color='purple'] { --swatch: #e9e0f6; }
 .outfit-swatch[data-color='peach'] { --swatch: #f9e2d5; }
+.outfit-swatch[data-color='iron'] { --swatch: #e7deee; }
+.outfit-swatch[data-color='ember'] { --swatch: #f6ddd4; }
+.outfit-swatch[data-color='frost'] { --swatch: #d6edf0; }
+.outfit-swatch[data-color='gold'] { --swatch: #f9edc2; }
+.outfit-swatch[data-color='amber'] { --swatch: #f7e1bd; }
+.outfit-swatch[data-color='jade'] { --swatch: #dce9cd; }
 .outfit-swatch svg { width: 100%; max-width: 7rem; height: 4.5rem; filter: drop-shadow(0 3px 0 #18372b25); transition: transform .18s ease; }
 .outfit-card:hover svg { transform: translateY(-3px) rotate(-3deg); }
 .outfit-swatch span { position: absolute; top: .38rem; right: .38rem; border-radius: 999px; background: #fcfff3; padding: .17rem .42rem; color: var(--outfit-ink); font-size: .6rem; font-weight: 800; }
 .outfit-card-body { padding: .65rem; }
 .outfit-card-meta { display: flex; align-items: baseline; justify-content: space-between; gap: .15rem; color: #567365; font-size: .63rem; font-weight: 800; }
 .outfit-card-meta span:first-child { text-transform: uppercase; letter-spacing: .08em; }
+.outfit-card-meta [data-rarity] { border-radius: 999px; padding: .14rem .37rem; }
+.outfit-card-meta [data-rarity='Rare'] { background: #deedf2; color: #28566c; }
+.outfit-card-meta [data-rarity='Legendary'] { background: #f6e9c3; color: #704b17; }
+.outfit-card-meta [data-rarity='Mythic'] { background: #eae0f1; color: #5c3e73; }
 .outfit-card-meta span:last-child { color: #775017; white-space: nowrap; }
 .outfit-card h3 { margin: .25rem 0 .6rem; font: 800 clamp(.82rem, 2vw, .97rem)/1.25 var(--outfit-title); }
 .outfit-card-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; align-items: stretch; }
