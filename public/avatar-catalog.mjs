@@ -1,4 +1,12 @@
+export const avatarSlots = ['hat', 'shirt', 'glasses', 'coat', 'cape'];
+
 export const avatarCatalog = [
+  { id: 'meta-wayfarer-glasses', slot: 'glasses', name: 'Ray-Ban Meta Wayfarer', color: 'smoke', price: 300 },
+  { id: 'meta-headliner-glasses', slot: 'glasses', name: 'Ray-Ban Meta Headliner', color: 'honey', price: 360 },
+  { id: 'city-trench-coat', slot: 'coat', name: 'City Trench Coat', color: 'sand', price: 220 },
+  { id: 'forest-raincoat', slot: 'coat', name: 'Forest Raincoat', color: 'pine', price: 280 },
+  { id: 'superman-cape', slot: 'cape', name: 'Superman-Style Cape', color: 'scarlet', price: 500 },
+  { id: 'midnight-cape', slot: 'cape', name: 'Midnight Hero Cape', color: 'midnight', price: 420 },
   { id: 'sprout-cap', slot: 'hat', name: 'Sprout Cap', color: 'fern', price: 40 },
   { id: 'leaf-club-tee', slot: 'shirt', name: 'Leaf Club Tee', color: 'mint', price: 60 },
   { id: 'sunbeam-bucket', slot: 'hat', name: 'Sunbeam Bucket', color: 'sun', price: 90 },

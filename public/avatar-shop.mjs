@@ -1,4 +1,5 @@
-import { avatarCatalog } from './avatar-catalog.mjs';
+import { avatarCatalog, avatarSlots } from './avatar-catalog.mjs';
+import { drawCape, drawCapeClasps, drawCoat, drawGlasses } from './avatar-accessories.mjs';
 import { fruitHats } from './avatar-fruit-hats.mjs';
 import { f1Shirts } from './avatar-f1-shirts.mjs';
 
@@ -32,9 +33,18 @@ function drawShirt(id) {
   </g>`;
 }
 
-function drawAvatar(hat, shirt) {
+const swatches = {
+  hat: [drawHat, '50 16 140 90'],
+  shirt: [drawShirt, '56 139 122 72'],
+  glasses: [drawGlasses, '68 89 98 43'],
+  coat: [drawCoat, '56 139 122 78'],
+  cape: [drawCape, '40 142 174 94'],
+};
+
+function drawAvatar({ hat, shirt, glasses, coat, cape }) {
   return `<svg viewBox="0 12 234 232" aria-hidden="true">
     <ellipse cx="117" cy="222" rx="67" ry="11" fill="#235445" opacity=".16"/>
+    ${drawCape(cape)}
     <g stroke="${ink}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M105 195 102 213H81Q79 202 89 198L95 193M130 195 133 213H154Q156 202 146 198L140 193" fill="#45926c"/>
       <path d="M79 169 65 181Q60 193 69 195 76 196 83 185L94 175M155 169 169 181Q174 193 165 195 158 196 151 185L140 175" fill="#91c880"/>
@@ -42,6 +52,8 @@ function drawAvatar(hat, shirt) {
       ${hat ? '' : '<path d="M116 76Q120 58 116 45" fill="none"/><path d="M117 51Q97 53 93 34 113 28 117 51Q117 31 135 30 138 48 117 51Z" fill="#b9dd78"/>'}
     </g>
     ${drawShirt(shirt)}
+    ${drawCoat(coat)}
+    ${drawCapeClasps(cape)}
     <g stroke="${ink}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
       <rect x="60" y="101" width="114" height="26" rx="11" fill="#79b779"/>
       <rect x="70" y="72" width="94" height="76" rx="32" fill="#a9d794"/>
@@ -49,6 +61,7 @@ function drawAvatar(hat, shirt) {
       <path d="M97 109V113M137 109V113M111 116Q117 123 123 116" fill="none" stroke-width="4"/>
       <path d="M90 119H95M139 119H144" stroke="#ed9a79"/>
     </g>
+    ${drawGlasses(glasses)}
     ${drawHat(hat)}
   </svg>`;
 }
@@ -82,11 +95,10 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
 
   const cards = avatarCatalog.map((item) => {
     const card = document.createElement('article');
-    const art = item.slot === 'hat' ? drawHat(item.id) : drawShirt(item.id);
-    const viewBox = item.slot === 'hat' ? '50 16 140 90' : '56 139 122 72';
+    const [drawItem, viewBox] = swatches[item.slot];
     card.className = 'outfit-card';
     card.innerHTML = `
-      <div class="outfit-swatch" data-color="${item.color}"><svg viewBox="${viewBox}" aria-hidden="true">${art}</svg><span></span></div>
+      <div class="outfit-swatch" data-color="${item.color}"><svg viewBox="${viewBox}" aria-hidden="true">${drawItem(item.id)}</svg><span></span></div>
       <div class="outfit-card-body">
         <div class="outfit-card-meta"><span${item.rarity ? ` data-rarity="${item.rarity}"` : ''}>${item.rarity ?? item.slot}</span><span>✦ ${number.format(item.price)} pts</span></div>
         <h3>${item.name}</h3>
@@ -117,12 +129,11 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   }
 
   function render() {
-    const hat = preview?.slot === 'hat' ? preview.id : profile?.hat;
-    const shirt = preview?.slot === 'shirt' ? preview.id : profile?.shirt;
-    const look = `${hat ?? ''}/${shirt ?? ''}`;
-    const outfit = [catalog.get(hat)?.name, catalog.get(shirt)?.name].filter(Boolean).join(' + ') || 'Starter look';
+    const worn = Object.fromEntries(avatarSlots.map((slot) => [slot, preview?.slot === slot ? preview.id : profile?.[slot]]));
+    const look = Object.values(worn).join('/');
     if (look !== lastLook) {
-      avatar.innerHTML = drawAvatar(hat, shirt);
+      const outfit = Object.values(worn).map((id) => catalog.get(id)?.name).filter(Boolean).join(' + ') || 'Starter look';
+      avatar.innerHTML = drawAvatar(worn);
       avatar.setAttribute('aria-label', `GreenBot avatar: ${outfit}`);
       document.getElementById('shop-avatar-caption').textContent = outfit;
       lastLook = look;

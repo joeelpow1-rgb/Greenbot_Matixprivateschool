@@ -8,6 +8,9 @@ export const avatarWallets = pgTable('avatar_wallets', {
   ownedItems: text('owned_items').array().notNull().default(sql`ARRAY[]::text[]`),
   hat: text('hat'),
   shirt: text('shirt'),
+  glasses: text('glasses'),
+  coat: text('coat'),
+  cape: text('cape'),
   accountId: uuid('account_id').unique(),
   progress: jsonb('progress'),
 }, (wallet) => [
