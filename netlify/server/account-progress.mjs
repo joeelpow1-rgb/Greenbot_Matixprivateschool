@@ -3,6 +3,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { avatarWallets, progressEvents } from '../../db/schema.ts';
 import { getBooster } from '../../public/avatar-catalog.mjs';
 import { applyProgressEvent, MAX_POINTS, startingProgress } from '../../public/progress-state.mjs';
+import { HISTORY_REQUEST_BYTES, mergeWasteHistory, readDisposal, readScan } from '../../public/waste-history.mjs';
 import { isUuid, verifyAccount } from './account-identity.mjs';
 import { getGuestSession, profileCookie, profileFields } from './avatar-shop.mjs';
 import { getDatabase as openDatabase } from './database.mjs';
@@ -20,6 +21,7 @@ function sanitizeGuest(value) {
     activities: Array.isArray(value?.activities) ? value.activities.slice(0, 6)
       .filter((entry) => typeof entry?.text === 'string' && typeof entry?.pts === 'string')
       .map((entry) => ({ text: entry.text.slice(0, 200), pts: entry.pts.slice(0, 24) })) : defaults.activities,
+    wasteHistory: mergeWasteHistory([], value?.wasteHistory),
   };
 }
 
@@ -29,11 +31,18 @@ function parseEvents(value) {
     if (!isUuid(event?.id)) throw new SyntaxError();
     const id = event.id.toLowerCase();
     if (typeof event.soundEnabled === 'boolean') return { id, soundEnabled: event.soundEnabled };
+    if (event.disposal !== undefined) {
+      const disposal = readDisposal(event.disposal);
+      if (!disposal) throw new SyntaxError();
+      return { id, disposal };
+    }
     if (counter(event.points, -1) < 1 || ![0, 1].includes(event.scans) ||
         counter(event.highScore, -1) < 0 || typeof event.reason !== 'string' || !event.reason.trim()) throw new SyntaxError();
+    const scan = event.scan === undefined ? undefined : readScan(event.scan, id);
+    if (event.scan !== undefined && (!scan || event.scans !== 1)) throw new SyntaxError();
     return {
       id, points: event.points, scans: event.scans, highScore: event.highScore,
-      reason: event.reason.slice(0, 200), booster: getBooster(event.booster)?.id,
+      reason: event.reason.slice(0, 200), booster: getBooster(event.booster)?.id, scan,
     };
   });
 }
@@ -47,11 +56,15 @@ async function openProgress(db, account, session, guestState) {
 
     if (created && session) {
       const [guestWallet] = await tx.delete(avatarWallets)
-        .where(and(eq(avatarWallets.id, session), isNull(avatarWallets.accountId))).returning(profileFields);
+        .where(and(eq(avatarWallets.id, session), isNull(avatarWallets.accountId)))
+        .returning({ ...profileFields, progress: avatarWallets.progress });
       if (guestWallet) {
+        const { progress: savedGuest, ...guestProfile } = guestWallet;
         const earnedPoints = Math.max(guestWallet.earnedPoints, guestState.ecoPoints);
-        await tx.update(avatarWallets).set({ ...guestWallet, earnedPoints, progress: { ...guestState, ecoPoints: earnedPoints } })
-          .where(forAccount);
+        const wasteHistory = mergeWasteHistory(savedGuest?.wasteHistory, guestState.wasteHistory);
+        await tx.update(avatarWallets).set({
+          ...guestProfile, earnedPoints, progress: { ...guestState, ecoPoints: earnedPoints, wasteHistory },
+        }).where(forAccount);
       }
     }
     const [wallet] = await tx.select({ ...profileFields, progress: avatarWallets.progress }).from(avatarWallets).where(forAccount);
@@ -92,7 +105,7 @@ export async function handleAccountProgress(request, { json, readJson, getDataba
   let guest;
   let events;
   try {
-    const body = await readJson(request, 24_000);
+    const body = await readJson(request, HISTORY_REQUEST_BYTES);
     if (body?.action === 'load') guest = sanitizeGuest(body.guest);
     else if (body?.action === 'save') events = parseEvents(body.events);
     else throw new SyntaxError();

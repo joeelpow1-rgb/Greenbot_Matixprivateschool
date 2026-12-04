@@ -196,7 +196,7 @@ export function createAccountProgress({ getGuestProgress, onProgress, onReady, c
     getAccountId: () => user?.id,
     record(change) {
       if (!cloud) return;
-      const event = { ...change, id: crypto.randomUUID() };
+      const event = { id: crypto.randomUUID(), ...change };
       const entry = { event, time: Date.now() };
       outbox.set(event.id, entry);
       try { localStorage.setItem(outboxPrefix + event.id, JSON.stringify(entry)); } catch {}

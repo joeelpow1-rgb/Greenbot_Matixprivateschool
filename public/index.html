@@ -343,6 +343,11 @@
       <!-- Views Container -->
       <main class="flex-1 p-4 sm:p-6 max-w-3xl w-full mx-auto">
 
+        <nav id="dashboard-tabs" aria-label="Dashboard" class="mb-5 flex w-fit gap-1 rounded-2xl border border-emerald-100 bg-white p-1 text-sm shadow-2xs">
+          <button type="button" data-dashboard-view="home" onclick="switchTab('home')" aria-current="page" class="rounded-xl px-4 py-2 font-extrabold text-emerald-800 hover:bg-emerald-50 aria-[current=page]:bg-emerald-700 aria-[current=page]:text-white">Overview</button>
+          <button type="button" data-dashboard-view="history" onclick="switchTab('history')" class="rounded-xl px-4 py-2 font-extrabold text-emerald-800 hover:bg-emerald-50 aria-[current=page]:bg-emerald-700 aria-[current=page]:text-white"><span aria-hidden="true">🕒</span> History</button>
+        </nav>
+
         <!-- ================================================================
              2. ECO HOME DASHBOARD VIEW
              ================================================================ -->
@@ -517,6 +522,44 @@
           </div>
         </div>
 
+        <section id="view-history" aria-labelledby="waste-history-title" class="view-section hidden space-y-4 animate-pop">
+          <div class="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 p-5 text-white shadow-lg sm:p-7">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-200">Your Eco Dashboard</p>
+            <h2 id="waste-history-title" class="mt-1 font-display text-2xl font-extrabold sm:text-3xl">Rubbish History</h2>
+            <p class="mt-2 max-w-md text-sm text-emerald-100">See what you scanned or disposed of, when it happened, and how many Eco Points each scan earned.</p>
+          </div>
+          <div id="waste-history-sync-error" hidden class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <p role="status">Your history couldn’t sync. Any entries on this device are still shown below.</p>
+            <button type="button" onclick="avatarShop.syncHistory()" class="mt-2 cursor-pointer font-extrabold underline">Retry sync</button>
+          </div>
+          <div id="waste-history-empty" class="rounded-3xl border border-dashed border-emerald-200 bg-white p-6 text-center sm:p-9">
+            <div class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-2xl" aria-hidden="true">♻️</div>
+            <h3 class="font-display text-lg font-extrabold text-emerald-950">Nothing logged yet</h3>
+            <p class="mx-auto mb-4 mt-1 max-w-sm text-sm text-slate-600">Scan a rubbish item to start your history, then select “Log disposal” once you’ve put it in the right bin.</p>
+            <button type="button" onclick="switchTab('scanner')" class="cursor-pointer rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-800">Open Waste Scanner</button>
+          </div>
+          <div id="waste-history-entries" hidden class="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-2xs">
+            <div class="border-b border-emerald-100 bg-emerald-50 px-4 py-3 sm:px-5">
+              <h3 class="text-sm font-extrabold text-emerald-950">Latest entries</h3>
+              <p class="mt-0.5 text-xs text-emerald-800">Up to 100 items, newest first. Times are shown in your local time.</p>
+            </div>
+            <ol id="waste-history-list" class="divide-y divide-emerald-100"></ol>
+          </div>
+          <template id="waste-history-row">
+            <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 sm:px-5">
+              <span data-history-icon class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-800" aria-hidden="true"></span>
+              <div class="min-w-0">
+                <p data-history-item class="break-words text-sm font-extrabold text-slate-800"></p>
+                <p class="mt-1 text-xs text-slate-600"><span data-history-category></span> · <time></time></p>
+              </div>
+              <div class="text-right">
+                <p data-history-points class="whitespace-nowrap text-sm font-black tabular-nums text-emerald-700"></p>
+                <p data-history-label class="mt-1 text-xs font-bold text-slate-600"></p>
+              </div>
+            </li>
+          </template>
+        </section>
+
         <!-- ================================================================
              3. AI WASTE SCANNER VIEW
              ================================================================ -->
@@ -645,6 +688,11 @@
                   <p id="res-upcycle-idea" class="text-xs sm:text-sm text-teal-900/80 mt-0.5 leading-relaxed"></p>
                 </div>
               </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 border-t border-emerald-100 pt-4">
+              <button id="log-disposal" type="button" onclick="logWasteDisposal()" class="cursor-pointer rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-800 disabled:cursor-default disabled:bg-emerald-100 disabled:text-emerald-900">Log disposal</button>
+              <button type="button" onclick="switchTab('history')" class="cursor-pointer px-2 py-2 text-sm font-extrabold text-emerald-800 hover:underline">View History</button>
+              <p id="disposal-note" role="status" class="w-full text-xs text-slate-600">Log disposal after you’ve put the item in the right bin. Your scan points are already earned.</p>
             </div>
           </div>
 
@@ -1039,12 +1087,15 @@
     let avatarShop;
     let accountProgress;
     let awardEcoPoints;
+    let applyWasteDisposal;
+    let latestWasteScanId;
     let appState = {
       ecoPoints: 120,
       itemsScanned: 0,
       highScore: 0,
       streak: 4,
       soundEnabled: true,
+      wasteHistory: [],
       activities: [
         { text: "🌱 Joined Mr. Green Eco World", pts: "+120 pts" }
       ]
@@ -1170,6 +1221,31 @@
         row.append(label, points);
         return row;
       }));
+      if (!document.getElementById('view-history').classList.contains('hidden')) renderWasteHistory();
+    }
+
+    const historyDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    const historyPoints = new Intl.NumberFormat();
+
+    function renderWasteHistory() {
+      const entries = appState.wasteHistory ?? [];
+      document.getElementById('waste-history-empty').hidden = entries.length > 0;
+      document.getElementById('waste-history-entries').hidden = !entries.length;
+      const template = document.getElementById('waste-history-row');
+      const rows = entries.map((entry) => {
+        const row = template.content.cloneNode(true);
+        const date = new Date(entry.disposedAt ?? entry.scannedAt);
+        const time = row.querySelector('time');
+        time.dateTime = date.toISOString();
+        time.textContent = historyDate.format(date);
+        row.querySelector('[data-history-icon]').textContent = entry.disposedAt ? '✓' : '♻️';
+        row.querySelector('[data-history-item]').textContent = entry.item;
+        row.querySelector('[data-history-category]').textContent = entry.category;
+        row.querySelector('[data-history-points]').textContent = `+${historyPoints.format(entry.points)} pts`;
+        row.querySelector('[data-history-label]').textContent = entry.disposedAt ? 'Disposed' : 'Scanned';
+        return row;
+      });
+      document.getElementById('waste-history-list').replaceChildren(...rows);
     }
 
     function enterEcoWorld() {
@@ -1181,6 +1257,7 @@
 
     const PAGE_TITLES = {
       home: "Eco Home Dashboard",
+      history: "Rubbish History",
       scanner: "AI Waste Scanner",
       chat: "Mr. Green AI Assistant",
       game: "Bin Blitz Arcade",
@@ -1199,6 +1276,7 @@
       if (tabId !== 'quiz') clearInterval(quizTimerId);
 
       const shopWasOpen = !document.getElementById('view-shop').classList.contains('hidden');
+      const historyWasOpen = !document.getElementById('view-history').classList.contains('hidden');
       document.querySelectorAll('.view-section').forEach((el) => {
         el.classList.add('hidden');
         el.classList.remove('flex');
@@ -1208,14 +1286,24 @@
       target.classList.remove('hidden');
       if (tabId === 'chat') target.classList.add('flex');
       if (tabId === 'quiz') startQuizTimer();
-      if (tabId === 'shop' || shopWasOpen) window.scrollTo(0, 0);
+      if (tabId === 'shop' || shopWasOpen || tabId === 'history' || historyWasOpen) window.scrollTo(0, 0);
       if (tabId === 'shop') avatarShop?.open();
+      if (tabId === 'history') renderWasteHistory();
+
+      const activeNav = tabId === 'history' ? 'home' : tabId;
+      const dashboardTabs = document.getElementById('dashboard-tabs');
+      dashboardTabs.classList.toggle('hidden', activeNav !== 'home');
+      dashboardTabs.classList.toggle('flex', activeNav === 'home');
+      dashboardTabs.querySelectorAll('[data-dashboard-view]').forEach((button) => {
+        if (button.dataset.dashboardView === tabId) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
 
       document.getElementById('desktop-page-title').textContent = PAGE_TITLES[tabId] || "Mr. Green";
 
       // Update Desktop Sidebar Active Styles
       document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const active = btn.dataset.nav === tabId;
+        const active = btn.dataset.nav === activeNav;
         btn.className = active
           ? "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-extrabold bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
           : "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition-all cursor-pointer";
@@ -1223,7 +1311,7 @@
 
       // Update Mobile Bottom Nav Active Styles
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
-        const active = btn.dataset.nav === tabId;
+        const active = btn.dataset.nav === activeNav;
         btn.className = active
           ? "mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-emerald-600 text-white shadow-md scale-[1.03] transition-all cursor-pointer"
           : "mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 hover:text-emerald-700 transition-all cursor-pointer";
@@ -1534,7 +1622,25 @@
       document.getElementById('res-upcycle-idea').textContent = resultData.upcycle;
 
       document.getElementById('scan-result-card').classList.remove('hidden');
-      awardEcoPoints(25, `Scanned: ${resultData.name}`, { scans: 1 });
+      latestWasteScanId = crypto.randomUUID();
+      const button = document.getElementById('log-disposal');
+      button.disabled = false;
+      button.textContent = 'Log disposal';
+      document.getElementById('disposal-note').textContent = 'Log disposal after you’ve put the item in the right bin. Your scan points are already earned.';
+      awardEcoPoints(25, `Scanned: ${resultData.name}`, {
+        scans: 1, id: latestWasteScanId,
+        scan: { item: resultData.name, category: resultData.category, scannedAt: Date.now() },
+      });
+    }
+
+    function logWasteDisposal() {
+      const scan = appState.wasteHistory?.find(({ id }) => id === latestWasteScanId);
+      if (!scan || scan.disposedAt) return;
+      applyWasteDisposal({ scanId: scan.id, disposedAt: Date.now() });
+      const button = document.getElementById('log-disposal');
+      button.disabled = true;
+      button.textContent = 'Disposal logged';
+      document.getElementById('disposal-note').textContent = 'Added to your Rubbish History. No extra points were awarded.';
     }
 
     // ========================================================================
@@ -2347,23 +2453,27 @@
     // Initialize Application on Load
     window.addEventListener('DOMContentLoaded', () => {
       updateGlobalUI();
-      const view = /^\/shop\/?$/.test(window.location.pathname) ? 'shop' : new URLSearchParams(window.location.search).get('view');
-      if (view === 'game' || view === 'shop') document.getElementById('intro-splash').classList.add('hidden');
-      switchTab(['chat', 'game', 'shop'].includes(view) ? view : 'home');
+      const view = window.location.pathname.match(/^\/(shop|history)\/?$/)?.[1] ?? new URLSearchParams(window.location.search).get('view');
+      if (['game', 'shop', 'history'].includes(view)) document.getElementById('intro-splash').classList.add('hidden');
+      switchTab(['chat', 'game', 'shop', 'history'].includes(view) ? view : 'home');
     });
   </script>
   <script type="module">
     import { createAccountProgress } from '/account-progress.mjs';
     import { createAvatarShop } from '/avatar-shop.mjs';
     import { applyProgressEvent, pointsForReward } from '/progress-state.mjs';
+    import { mergeWasteHistory } from '/waste-history.mjs';
 
-    awardEcoPoints = (basePoints, reason, { scans = 0, highScore = 0 } = {}) => {
+    appState.wasteHistory = mergeWasteHistory([], appState.wasteHistory);
+
+    awardEcoPoints = (basePoints, reason, { scans = 0, highScore = 0, id, scan } = {}) => {
       const booster = avatarShop?.activeBooster();
-      const event = { points: basePoints, reason, scans, highScore, booster: booster?.id };
+      const event = { points: basePoints, reason, scans, highScore, booster: booster?.id, ...(scan && { id, scan }) };
       const points = pointsForReward(appState, event);
       appState = applyProgressEvent(appState, event);
       saveState(event);
-      avatarShop?.pointsEarned();
+      if (scan && !accountProgress.getAccountId()) avatarShop.syncHistory();
+      else avatarShop.pointsEarned();
       playSound('success');
 
       const banner = document.getElementById('toast-banner');
@@ -2373,6 +2483,13 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
       return points;
+    };
+
+    applyWasteDisposal = (disposal) => {
+      const event = { disposal };
+      appState = applyProgressEvent(appState, event);
+      saveState(event);
+      if (!accountProgress.getAccountId()) avatarShop.syncHistory();
     };
 
     accountProgress = createAccountProgress({
@@ -2389,11 +2506,16 @@
     });
     avatarShop = createAvatarShop({
       getPoints: () => appState.ecoPoints,
+      getWasteHistory: () => appState.wasteHistory ?? [],
       getAccountId: accountProgress.getAccountId,
       syncProgress: accountProgress.sync,
+      onHistorySync(failed) {
+        document.getElementById('waste-history-sync-error').hidden = !failed;
+      },
       onWalletChange(profile) {
-        if (!accountProgress.getAccountId() && profile?.earnedPoints > appState.ecoPoints) {
-          appState.ecoPoints = profile.earnedPoints;
+        if (!accountProgress.getAccountId() && (profile?.wasteHistory || profile?.earnedPoints > appState.ecoPoints)) {
+          appState.ecoPoints = Math.max(appState.ecoPoints, profile.earnedPoints);
+          appState.wasteHistory = mergeWasteHistory(profile.wasteHistory, appState.wasteHistory);
           saveState();
         } else {
           updateGlobalUI();
