@@ -51,7 +51,7 @@ function drawAvatar(hat, shirt) {
   </svg>`;
 }
 
-export function createAvatarShop({ getPoints, onWalletChange, playSound }) {
+export function createAvatarShop({ getPoints, onWalletChange, playSound, getAccountId, syncProgress }) {
   const section = document.getElementById('view-shop');
   const grid = document.getElementById('shop-grid');
   const notice = document.getElementById('shop-status');
@@ -69,6 +69,7 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound }) {
   let unavailable = false;
   let message = '';
   let lastLook;
+  let ready = false;
 
   const isOpen = () => !section.classList.contains('hidden');
   const earned = () => Math.min(1_000_000_000, Math.max(getPoints(), profile?.earnedPoints ?? 0));
@@ -146,6 +147,7 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound }) {
   }
 
   async function run(action, item) {
+    if (!ready) return;
     if (pending) {
       if (action === 'sync') syncQueued = true;
       return;
@@ -154,15 +156,20 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound }) {
     if (item || unavailable) message = '';
     render();
     try {
+      const accountId = getAccountId();
+      if (accountId && action === 'buy' && !await syncProgress()) throw new Error();
       const requestProfile = () => fetch('/api/avatar-shop', {
+        headers: {
+          ...(action !== 'restore' && { 'Content-Type': 'application/json' }),
+          ...(accountId && { 'X-Mr-Green-Account': accountId }),
+        },
         ...(action !== 'restore' && {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action, itemId: item?.id, slot: item?.slot, earnedPoints: earned() }),
         }),
         signal: AbortSignal.timeout(10_000),
       });
-      const response = action === 'sync' && navigator.locks
+      const response = !accountId && action === 'sync' && navigator.locks
         ? await navigator.locks.request('mr-green-avatar-sync', requestProfile)
         : await requestProfile();
       const data = await response.json();
@@ -217,9 +224,18 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound }) {
   return {
     balance,
     open: () => run('sync'),
-    restore: () => run('restore'),
+    start(savedProfile) {
+      ready = true;
+      if (savedProfile) {
+        profile = savedProfile;
+        onWalletChange(profile);
+        render();
+      } else run(isOpen() ? 'sync' : 'restore');
+    },
+    refresh: render,
     pointsEarned: () => {
-      if (profile || isOpen()) run('sync');
+      if (getAccountId()) render();
+      else if (profile || isOpen()) run('sync');
     },
   };
 }

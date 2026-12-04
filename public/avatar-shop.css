@@ -176,3 +176,60 @@
   .outfit-avatar svg { animation: none; }
   .outfit-swatch svg { transition: none; }
 }
+.progress-account { position: relative; }
+.progress-account summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  list-style: none;
+  padding: .4rem .45rem;
+  border: 1px solid #a7e5c5;
+  border-radius: .75rem;
+  background: #ecfdf5;
+  color: #105b45;
+  font-size: .75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.progress-account summary::-webkit-details-marker { display: none; }
+.progress-account summary svg { width: 1.125rem; height: 1.125rem; }
+.progress-account summary:hover, .progress-account[open] summary { background: #d1fae5; }
+.progress-account:is([data-sync="saved"], [data-sync="error"]) summary::after {
+  position: absolute;
+  top: -.15rem;
+  right: -.15rem;
+  width: .6rem;
+  height: .6rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #14805e;
+  content: '';
+}
+.progress-account[data-sync="error"] summary::after { background: #c77a22; }
+.progress-account-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .65rem);
+  display: grid;
+  gap: .55rem;
+  width: min(16.5rem, calc(100vw - 2rem));
+  padding: .95rem;
+  border: 1px solid #bcead3;
+  border-radius: 1rem;
+  background: white;
+  box-shadow: 0 12px 32px #174a3824;
+  color: #435a51;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+.progress-account-title { color: #134d3a; font-size: .95rem; font-weight: 800; }
+.progress-account-panel button {
+  padding: .55rem .65rem;
+  border-radius: .65rem;
+  background: #087252;
+  color: white;
+  font-weight: 800;
+}
+.progress-account-panel button:not(:disabled):hover { background: #075d46; }
+.progress-account-panel button:disabled { opacity: .6; }

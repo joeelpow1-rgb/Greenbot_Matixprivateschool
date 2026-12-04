@@ -322,6 +322,21 @@
           <button onclick="toggleSound()" id="header-sound-btn" title="Toggle Sound Effects" class="lg:hidden p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200/70 cursor-pointer">
             🔊
           </button>
+          <details id="progress-account" class="progress-account">
+            <summary aria-label="Account and saved progress">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="12" cy="8" r="3.25"/><path d="M5 20v-1.5a6.5 6.5 0 0 1 6.5-6.5h1a6.5 6.5 0 0 1 6.5 6.5V20"/>
+              </svg>
+              <span class="hidden sm:inline">Account</span>
+            </summary>
+            <div class="progress-account-panel">
+              <p class="progress-account-title">Your eco progress</p>
+              <p id="progress-account-email" hidden></p>
+              <p id="progress-account-status" role="status">Sign in to keep your points, scores, and avatar on any device.</p>
+              <button id="progress-account-action" type="button" disabled>Continue with Google</button>
+              <button id="progress-account-retry" type="button" hidden>Retry sync</button>
+            </div>
+          </details>
         </div>
       </header>
 
@@ -998,6 +1013,7 @@
     // ========================================================================
     const STORAGE_KEY = "mr_green_eco_state_v1";
     let avatarShop;
+    let accountProgress;
     let appState = {
       ecoPoints: 120,
       itemsScanned: 0,
@@ -1017,10 +1033,14 @@
     } catch (e) { /* Ignore storage restrictions */ }
     if (!Number.isSafeInteger(appState.ecoPoints) || appState.ecoPoints < 0) appState.ecoPoints = 120;
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) { /* Ignore */ }
+    function saveState(change) {
+      if (accountProgress?.getAccountId()) {
+        if (change) accountProgress.record(change);
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) { /* Ignore */ }
+      }
       updateGlobalUI();
     }
 
@@ -1070,8 +1090,9 @@
     }
 
     function toggleSound() {
+      if (document.querySelector('main').inert) return;
       appState.soundEnabled = !appState.soundEnabled;
-      saveState();
+      saveState({ soundEnabled: appState.soundEnabled });
       if (appState.soundEnabled) playSound('pop');
     }
 
@@ -1085,11 +1106,13 @@
       return { title: "Eco Sprout", icon: "🌱", next: 250, pct: (pts / 250) * 100 };
     }
 
-    function awardEcoPoints(pts, reason) {
-      appState.ecoPoints += pts;
+    function awardEcoPoints(pts, reason, { scans = 0, highScore = 0 } = {}) {
+      appState.ecoPoints = Math.min(1_000_000_000, appState.ecoPoints + pts);
+      appState.itemsScanned = Math.min(1_000_000_000, appState.itemsScanned + scans);
+      appState.highScore = Math.max(appState.highScore, highScore);
       appState.activities.unshift({ text: reason, pts: `+${pts} pts` });
       if (appState.activities.length > 6) appState.activities.pop();
-      saveState();
+      saveState({ points: pts, reason, scans, highScore });
       avatarShop?.pointsEarned();
       playSound('success');
 
@@ -1128,15 +1151,18 @@
 
       // Recent Activity Feed
       const feedEl = document.getElementById('activity-feed-list');
-      feedEl.innerHTML = appState.activities
-        .map(
-          (item) => `
-          <li class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-none">
-            <span class="font-medium text-slate-700 truncate pr-2">${item.text}</span>
-            <span class="font-extrabold text-emerald-600 shrink-0">${item.pts}</span>
-          </li>`
-        )
-        .join('');
+      feedEl.replaceChildren(...appState.activities.map((item) => {
+        const row = document.createElement('li');
+        row.className = 'flex items-center justify-between py-1.5 border-b border-slate-100 last:border-none';
+        const label = document.createElement('span');
+        label.className = 'font-medium text-slate-700 truncate pr-2';
+        label.textContent = item.text;
+        const points = document.createElement('span');
+        points.className = 'font-extrabold text-emerald-600 shrink-0';
+        points.textContent = item.pts;
+        row.append(label, points);
+        return row;
+      }));
     }
 
     function enterEcoWorld() {
@@ -1501,8 +1527,7 @@
       document.getElementById('res-upcycle-idea').textContent = resultData.upcycle;
 
       document.getElementById('scan-result-card').classList.remove('hidden');
-      appState.itemsScanned += 1;
-      awardEcoPoints(25, `Scanned: ${resultData.name}`);
+      awardEcoPoints(25, `Scanned: ${resultData.name}`, { scans: 1 });
     }
 
     // ========================================================================
@@ -1815,13 +1840,10 @@
       document.getElementById('game-active-arena').classList.add('hidden');
       document.getElementById('game-over-screen').classList.remove('hidden');
 
-      if (gameScore > appState.highScore) {
-        appState.highScore = gameScore;
-      }
       const ptsEarned = Math.max(10, Math.round(gameScore / 5));
       document.getElementById('game-final-score').textContent = `Final Score: ${gameScore}`;
       document.getElementById('game-earned-pts').textContent = `+${ptsEarned} Eco Points Earned!`;
-      awardEcoPoints(ptsEarned, `Bin Blitz Score: ${gameScore}`);
+      awardEcoPoints(ptsEarned, `Bin Blitz Score: ${gameScore}`, { highScore: gameScore });
     }
 
     function sortActiveFallingItem(selectedBin) {
@@ -2325,16 +2347,30 @@
       const view = /^\/shop\/?$/.test(window.location.pathname) ? 'shop' : new URLSearchParams(window.location.search).get('view');
       if (view === 'game' || view === 'shop') document.getElementById('intro-splash').classList.add('hidden');
       switchTab(['chat', 'game', 'shop'].includes(view) ? view : 'home');
-      if (view !== 'shop') avatarShop?.restore();
     });
   </script>
   <script type="module">
+    import { createAccountProgress } from '/account-progress.mjs';
     import { createAvatarShop } from '/avatar-shop.mjs';
 
+    accountProgress = createAccountProgress({
+      getGuestProgress: () => appState,
+      clearGuestProgress() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      },
+      onProgress(progress) {
+        appState = structuredClone(progress);
+        updateGlobalUI();
+        avatarShop.refresh();
+      },
+      onReady: (profile) => avatarShop.start(profile),
+    });
     avatarShop = createAvatarShop({
       getPoints: () => appState.ecoPoints,
+      getAccountId: accountProgress.getAccountId,
+      syncProgress: accountProgress.sync,
       onWalletChange(profile) {
-        if (profile?.earnedPoints > appState.ecoPoints) {
+        if (!accountProgress.getAccountId() && profile?.earnedPoints > appState.ecoPoints) {
           appState.ecoPoints = profile.earnedPoints;
           saveState();
         } else {
@@ -2343,6 +2379,7 @@
       },
       playSound,
     });
+    void accountProgress.start();
   </script>
 </body>
 </html>
