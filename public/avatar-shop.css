@@ -156,6 +156,7 @@
 .outfit-swatch[data-color='gold'] { --swatch: #f9edc2; }
 .outfit-swatch[data-color='amber'] { --swatch: #f7e1bd; }
 .outfit-swatch[data-color='jade'] { --swatch: #dce9cd; }
+.outfit-swatch[data-color='grid'] { background: repeating-conic-gradient(#31536812 0% 25%, transparent 0% 50%) center / 1.25rem 1.25rem, #e8eef1; }
 .outfit-swatch svg { width: 100%; max-width: 7rem; height: 4.5rem; filter: drop-shadow(0 3px 0 #18372b25); transition: transform .18s ease; }
 .outfit-card:hover svg { transform: translateY(-3px) rotate(-3deg); }
 .outfit-swatch span { position: absolute; top: .38rem; right: .38rem; border-radius: 999px; background: #fcfff3; padding: .17rem .42rem; color: var(--outfit-ink); font-size: .6rem; font-weight: 800; }

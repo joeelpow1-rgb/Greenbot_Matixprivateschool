@@ -11,4 +11,19 @@ export const avatarCatalog = [
   { id: 'buddha-fruit-hat', slot: 'hat', name: 'Buddha Fruit Hat', color: 'gold', price: 3200, collection: 'fruit', rarity: 'Legendary' },
   { id: 'leopard-fruit-hat', slot: 'hat', name: 'Leopard Fruit Hat', color: 'amber', price: 4500, collection: 'fruit', rarity: 'Mythic' },
   { id: 'meme-fruit-hat', slot: 'hat', name: 'Meme Fruit Hat', color: 'jade', price: 6000, collection: 'fruit', rarity: 'Mythic' },
+  ...[
+    ['alpine', 'Alpine'],
+    ['aston-martin', 'Aston Martin'],
+    ['audi', 'Audi'],
+    ['cadillac', 'Cadillac'],
+    ['ferrari', 'Ferrari'],
+    ['haas', 'Haas'],
+    ['mclaren', 'McLaren'],
+    ['mercedes', 'Mercedes'],
+    ['racing-bulls', 'Visa Cash App Racing Bulls'],
+    ['red-bull', 'Red Bull Racing'],
+    ['williams', 'Williams'],
+  ].map(([teamId, team]) => ({
+    id: `f1-${teamId}-tee`, slot: 'shirt', name: `${team} Tee`, color: 'grid', price: 250, collection: 'f1',
+  })),
 ];

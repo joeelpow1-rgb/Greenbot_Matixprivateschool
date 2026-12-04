@@ -1,5 +1,6 @@
 import { avatarCatalog } from './avatar-catalog.mjs';
 import { fruitHats } from './avatar-fruit-hats.mjs';
+import { f1Shirts } from './avatar-f1-shirts.mjs';
 
 const ink = '#193f36';
 const leaf = '<path d="M-9 8Q-14-9 11-12Q13 7-5 9M-9 11 4-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>';
@@ -23,7 +24,7 @@ function drawHat(id) {
 }
 
 function drawShirt(id) {
-  const [fill, trim, mark] = shirts[id] ?? shirts.starter;
+  const [fill, trim, mark] = shirts[id] ?? f1Shirts[id] ?? shirts.starter;
   return `<g stroke="${ink}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
     <path d="M95 148Q86 149 78 156L67 177 81 190 91 183 91 200Q117 207 143 200L143 183 153 190 167 177 156 156Q148 149 139 148Z" fill="${fill}"/>
     <path d="M105 148Q117 161 129 148M73 172 84 181M150 181 161 172" stroke="${trim}" fill="none"/>
