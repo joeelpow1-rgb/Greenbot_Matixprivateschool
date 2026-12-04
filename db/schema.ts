@@ -11,6 +11,7 @@ export const avatarWallets = pgTable('avatar_wallets', {
   glasses: text('glasses'),
   coat: text('coat'),
   cape: text('cape'),
+  booster: text('booster'),
   accountId: uuid('account_id').unique(),
   progress: jsonb('progress'),
 }, (wallet) => [

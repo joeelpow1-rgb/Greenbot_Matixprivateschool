@@ -1,0 +1,1 @@
+ALTER TABLE "avatar_wallets" ADD COLUMN "booster" text;
