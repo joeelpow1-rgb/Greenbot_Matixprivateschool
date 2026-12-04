@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { avatarWallets } from '../../db/schema.ts';
-import { avatarCatalog } from '../../public/avatar-catalog.mjs';
+import { avatarCatalog, avatarSlots } from '../../public/avatar-catalog.mjs';
 import { MAX_POINTS } from '../../public/progress-state.mjs';
 import { ACCOUNT_HEADER, isUuid, readCookie, verifyAccount } from './account-identity.mjs';
 import { getDatabase as openDatabase } from './database.mjs';
@@ -13,6 +13,9 @@ export const profileFields = {
   ownedItems: avatarWallets.ownedItems,
   hat: avatarWallets.hat,
   shirt: avatarWallets.shirt,
+  glasses: avatarWallets.glasses,
+  coat: avatarWallets.coat,
+  cape: avatarWallets.cape,
 };
 
 export function getGuestSession(request) {
@@ -56,7 +59,7 @@ export async function handleAvatarShop(request, { json, readJson, getDatabase = 
       return json({ error: 'The points balance could not be read.' }, 400);
     }
     if (!['sync', 'buy', 'equip', 'remove'].includes(action) ||
-        (['buy', 'equip'].includes(action) && !item) || (action === 'remove' && !['hat', 'shirt'].includes(slot))) {
+        (['buy', 'equip'].includes(action) && !item) || (action === 'remove' && !avatarSlots.includes(slot))) {
       return json({ error: 'Choose an item from the shop.' }, 400);
     }
     if (action !== 'sync' && !accountRequest && !session) return json({ error: 'Reconnect to the shop and try again.' }, 409);
