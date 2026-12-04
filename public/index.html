@@ -556,7 +556,7 @@
             </div>
 
             <!-- Loading Status -->
-            <div id="scanner-loading" class="hidden mt-4 flex items-center gap-2 text-emerald-300 font-bold text-xs bg-emerald-950/90 px-4 py-2 rounded-full border border-emerald-500/40 z-20">
+            <div id="scanner-loading" role="status" class="hidden mt-4 flex items-center gap-2 text-emerald-300 font-bold text-xs bg-emerald-950/90 px-4 py-2 rounded-full border border-emerald-500/40 z-20">
               <span class="animate-spin">⏳</span>
               <span>Mr. Green AI is analyzing material composition...</span>
             </div>
@@ -564,11 +564,13 @@
 
           <!-- Type Item Name Search Bar -->
           <form onsubmit="handleTextScan(event)" class="flex items-center gap-2">
-            <input id="scanner-text-input" type="text" placeholder="Or type any waste item (e.g., 'Styrofoam cup', 'AA battery')..." class="flex-1 bg-white border border-emerald-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-2xl px-4 py-3 text-sm outline-none" />
+            <input id="scanner-text-input" type="text" maxlength="160" placeholder="Or type any waste item (e.g., 'Styrofoam cup', 'AA battery')..." class="flex-1 bg-white border border-emerald-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-2xl px-4 py-3 text-sm outline-none" />
             <button type="submit" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer">
               Analyze
             </button>
           </form>
+
+          <p id="scan-error" role="alert" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"></p>
 
           <!-- Detailed Scan Result Card -->
           <div id="scan-result-card" class="hidden bg-white rounded-3xl border-2 border-emerald-200 p-5 shadow-lg space-y-4 animate-pop">
@@ -925,8 +927,6 @@
     // ========================================================================
     // 1. PERSISTENT STATE & SOUND SYNTHESIZER (WEB AUDIO API)
     // ========================================================================
-    const apiKey = ""; // Runtime provides API key if available; smart fallbacks work seamlessly offline
-
     const STORAGE_KEY = "mr_green_eco_state_v1";
     let appState = {
       ecoPoints: 120,
@@ -1136,48 +1136,6 @@
     }
 
     // ========================================================================
-    // 3. GEMINI API HELPER WITH EXPONENTIAL BACKOFF + SMART FALLBACK
-    // ========================================================================
-    async function callGemini({ prompt, systemInstruction, base64Image = null, mimeType = "image/jpeg", jsonSchema = null }) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const parts = [{ text: prompt }];
-      if (base64Image) {
-        parts.push({ inlineData: { mimeType, data: base64Image } });
-      }
-
-      const payload = {
-        contents: [{ role: "user", parts }],
-        ...(systemInstruction && { systemInstruction: { parts: [{ text: systemInstruction }] } }),
-        ...(jsonSchema && {
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: jsonSchema
-          }
-        })
-      };
-
-      let delay = 800;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error("API status " + res.status);
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error("Empty response");
-          return jsonSchema ? JSON.parse(text) : text;
-        } catch (err) {
-          if (attempt === 2) throw err;
-          await new Promise((r) => setTimeout(r, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    // ========================================================================
     // 4. AI WASTE SCANNER LOGIC (CAMERA, UPLOAD, TEXT & PRESETS)
     // ========================================================================
     const PRESET_WASTE_DATA = [
@@ -1259,6 +1217,7 @@
     ).join('');
 
     let activeMediaStream = null;
+    let scanController = null;
     async function startCamera() {
       playSound('pop');
       try {
@@ -1287,30 +1246,52 @@
 
     function captureCameraFrame() {
       const video = document.getElementById('camera-video');
-      const canvas = document.getElementById('camera-canvas');
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-      stopCamera();
-      showImagePreview(dataUrl);
-      analyzeWasteItem({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', label: "Camera Snapshot" });
+      analyzeWasteItem({ video });
     }
 
-    function handleImageUpload(e) {
-      const file = e.target.files?.[0];
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        showImagePreview(dataUrl);
-        analyzeWasteItem({
-          base64: dataUrl.split(',')[1],
-          mimeType: file.type || 'image/jpeg',
-          label: file.name
-        });
-      };
-      reader.readAsDataURL(file);
+      event.target.value = '';
+      document.getElementById('scanner-preview-img').classList.add('hidden');
+      document.getElementById('scanner-preset-badge').classList.add('hidden');
+      document.getElementById('scanner-placeholder').classList.remove('hidden');
+      analyzeWasteItem({ file });
+    }
+
+    function encodeScanPhoto(source, width, height) {
+      const canvas = document.getElementById('camera-canvas');
+      const scale = Math.min(1, 1024 / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(source, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      if (!dataUrl.startsWith('data:image/jpeg;base64,')) throw new Error();
+      return dataUrl;
+    }
+
+    async function prepareScanPhoto(target) {
+      if (target.video) {
+        if (target.video.readyState < 2) throw new Error('The camera is still getting ready. Try capturing again.');
+        const dataUrl = encodeScanPhoto(target.video, target.video.videoWidth, target.video.videoHeight);
+        stopCamera();
+        return dataUrl;
+      }
+
+      const url = URL.createObjectURL(target.file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return encodeScanPhoto(image, image.naturalWidth, image.naturalHeight);
+      } catch {
+        throw new Error('This photo couldn’t be read. Try another photo or type the item name.');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
 
     function showImagePreview(dataUrl) {
@@ -1323,7 +1304,6 @@
 
     function runPresetScan(presetId) {
       playSound('pop');
-      stopCamera();
       const preset = PRESET_WASTE_DATA.find((p) => p.id === presetId);
       if (!preset) return;
 
@@ -1342,8 +1322,6 @@
       const input = document.getElementById('scanner-text-input');
       const query = input.value.trim();
       if (!query) return;
-      input.value = "";
-      stopCamera();
 
       document.getElementById('scanner-placeholder').classList.add('hidden');
       document.getElementById('scanner-preview-img').classList.add('hidden');
@@ -1355,98 +1333,67 @@
       analyzeWasteItem({ textQuery: query });
     }
 
-    function generateOfflineScanFallback(queryOrPreset) {
-      if (queryOrPreset.preset) return queryOrPreset.preset;
-      const q = (queryOrPreset.textQuery || queryOrPreset.label || "Household Item").toLowerCase();
-      if (q.includes("battery") || q.includes("phone") || q.includes("laptop") || q.includes("cable")) {
-        return {
-          name: queryOrPreset.textQuery || "Electronic Device",
-          category: "E-Waste",
-          bin: "Certified E-Waste Collection Point",
-          decomp: "1,000+ Years",
-          impactScore: 95,
-          prepTip: "Tape battery terminals if damaged and take to a local electronics retailer drop-off box.",
-          upcycle: "Harvest working cables or donate functional electronics to local community makerspaces."
-        };
-      }
-      if (q.includes("apple") || q.includes("food") || q.includes("leaf") || q.includes("peel") || q.includes("coffee")) {
-        return {
-          name: queryOrPreset.textQuery || "Organic Food Scrap",
-          category: "Compost",
-          bin: "Green Compost / Organics Bin",
-          decomp: "2 to 8 Weeks",
-          impactScore: 94,
-          prepTip: "Keep free of plastic wrappers, twist ties, and synthetic tea bags.",
-          upcycle: "Bury directly in garden soil trenches or add to a backyard compost tumbler."
-        };
-      }
-      if (q.includes("styrofoam") || q.includes("chip") || q.includes("diaper") || q.includes("ceramic")) {
-        return {
-          name: queryOrPreset.textQuery || "Non-Recyclable Item",
-          category: "Trash",
-          bin: "General Landfill Trash",
-          decomp: "500+ Years",
-          impactScore: 68,
-          prepTip: "Keep out of blue recycling bins to prevent contaminating clean paper and plastics.",
-          upcycle: "Consider switching to a reusable container or mug next time to save Eco Points!"
-        };
-      }
-      return {
-        name: queryOrPreset.textQuery || "Clean Recyclable Container",
-        category: "Recycle",
-        bin: "Blue Curbside Recycling Bin",
-        decomp: "50 to 450 Years",
-        impactScore: 89,
-        prepTip: "Rinse out food residue, shake dry, and place loosely (never bagged) into your recycling bin.",
-        upcycle: "Wash and reuse as a desk organizer, travel container, or craft supply holder."
-      };
-    }
-
     async function analyzeWasteItem(target) {
+      scanController?.abort();
+      scanController = new AbortController();
+      const { signal } = scanController;
       const laser = document.getElementById('scanner-laser');
       const loader = document.getElementById('scanner-loading');
+      const errorBox = document.getElementById('scan-error');
       const resultCard = document.getElementById('scan-result-card');
+      if (!target.video) stopCamera();
 
-      laser.classList.remove('hidden');
-      loader.classList.remove('hidden');
+      laser.classList.toggle('hidden', Boolean(target.preset));
+      loader.classList.toggle('hidden', Boolean(target.preset));
+      errorBox.classList.add('hidden');
       resultCard.classList.add('hidden');
 
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          name: { type: "STRING" },
-          category: { type: "STRING", description: "One of: Recycle, Compost, E-Waste, Hazardous, Trash" },
-          bin: { type: "STRING" },
-          decomp: { type: "STRING" },
-          impactScore: { type: "INTEGER" },
-          prepTip: { type: "STRING" },
-          upcycle: { type: "STRING" }
-        },
-        required: ["name", "category", "bin", "decomp", "impactScore", "prepTip", "upcycle"]
-      };
-
-      let resultData = null;
       try {
-        const prompt = target.base64
-          ? "Identify the waste item in this photo. Classify into Recycle, Compost, E-Waste, Hazardous, or Trash, give the exact bin, decomposition time, eco impact score (1-100), preparation tip, and a creative upcycling idea."
-          : `Analyze this waste item: "${target.preset ? target.preset.name : target.textQuery}". Classify into Recycle, Compost, E-Waste, Hazardous, or Trash, give the exact bin, decomposition time, eco impact score (1-100), preparation tip, and a creative upcycling idea.`;
+        if (target.preset) {
+          renderScanResult(target.preset);
+          return;
+        }
 
-        resultData = await callGemini({
-          prompt,
-          systemInstruction: "You are Mr. Green's AI Waste Vision Scanner. Be accurate, practical, and concise.",
-          base64Image: target.base64 || null,
-          mimeType: target.mimeType || "image/jpeg",
-          jsonSchema: schema
-        });
-      } catch (err) {
-        await new Promise((r) => setTimeout(r, 700));
-        resultData = generateOfflineScanFallback(target);
+        const isPhoto = Boolean(target.file || target.video);
+        let body = { item: target.textQuery };
+        if (isPhoto) {
+          const dataUrl = await prepareScanPhoto(target);
+          if (signal.aborted) return;
+          showImagePreview(dataUrl);
+          body = { image: dataUrl.split(',')[1] };
+        }
+
+        const response = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal,
+        }).catch(() => null);
+        const payload = await response?.json().catch(() => null);
+        if (signal.aborted) return;
+        if (!payload || !response.ok) {
+          throw new Error(payload?.error || 'The scanner is temporarily unavailable. Try again in a moment.');
+        }
+        if (!payload.result) {
+          throw new Error(isPhoto
+            ? 'No clear item found. Try a closer photo of one item or type its name.'
+            : 'Couldn’t identify the item. Try adding its material or what it was used for.');
+        }
+        renderScanResult(payload.result);
+      } catch (error) {
+        if (signal.aborted) return;
+        errorBox.textContent = error.message || 'This photo couldn’t be read. Try another photo or type the item name.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        if (!signal.aborted) {
+          scanController = null;
+          laser.classList.add('hidden');
+          loader.classList.add('hidden');
+        }
       }
+    }
 
-      laser.classList.add('hidden');
-      loader.classList.add('hidden');
-
-      // Render Result Card
+    function renderScanResult(resultData) {
       const badgeEl = document.getElementById('res-bin-badge');
       const cat = (resultData.category || "").toLowerCase();
       if (cat.includes("recycl")) {
@@ -1461,6 +1408,9 @@
       } else if (cat.includes("hazard")) {
         badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-rose-100 text-rose-800 border-rose-300";
         badgeEl.textContent = `⚠️ ${resultData.category}`;
+      } else if (cat === "check local rules") {
+        badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-300";
+        badgeEl.textContent = resultData.category;
       } else {
         badgeEl.className = "inline-block text-xs font-extrabold px-3 py-1 rounded-full border bg-slate-200 text-slate-800 border-slate-300";
         badgeEl.textContent = `🗑️ ${resultData.category}`;
@@ -1473,7 +1423,7 @@
       document.getElementById('res-prep-tip').textContent = resultData.prepTip;
       document.getElementById('res-upcycle-idea').textContent = resultData.upcycle;
 
-      resultCard.classList.remove('hidden');
+      document.getElementById('scan-result-card').classList.remove('hidden');
       appState.itemsScanned += 1;
       awardEcoPoints(25, `Scanned: ${resultData.name}`);
     }
