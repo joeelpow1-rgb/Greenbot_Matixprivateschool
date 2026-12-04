@@ -1,6 +1,4 @@
-0% { opacity: 0; transform: scale(0.92) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -12,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/avatar-shop.css" />
 
   <script>
     tailwind.config = {
@@ -77,6 +76,9 @@
       100% { top: 8%; }
     }
     @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 25px rgba(251, 191, 36, 0.45); }
       50% { box-shadow: 0 0 42px rgba(251, 191, 36, 0.85); }
@@ -226,7 +228,7 @@
   <div id="main-app" class="min-h-screen flex flex-col lg:flex-row max-w-6xl mx-auto bg-[#f6fbf8] lg:shadow-2xl lg:border-x lg:border-emerald-100">
 
     <!-- Desktop Sidebar Navigation -->
-    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-emerald-100 p-5 justify-between z-30">
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-emerald-100 p-5 justify-between gap-5 overflow-y-auto z-30">
       <div class="space-y-6">
         <!-- Brand Logo -->
         <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group w-full cursor-pointer">
@@ -261,15 +263,19 @@
             <span class="text-lg">🧠</span>
             <span>Eco IQ Quiz</span>
           </button>
+          <button data-nav="shop" onclick="switchTab('shop')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all cursor-pointer">
+            <span class="text-lg" aria-hidden="true">🛍️</span>
+            <span>Avatar Shop</span>
+          </button>
         </nav>
       </div>
 
       <!-- Sidebar Bottom Sound & Stats Box -->
       <div class="space-y-3">
         <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5">
-          <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
-            <span>Total Eco Points</span>
-            <span id="sidebar-pts" class="text-amber-600 font-black">120 pts</span>
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-emerald-900">
+            <span>Points to Spend</span>
+            <span id="sidebar-pts" class="text-amber-600 font-black whitespace-nowrap">120 pts</span>
           </div>
           <div class="flex items-center justify-between text-xs font-bold text-emerald-900 mt-1.5">
             <span>Arcade High Score</span>
@@ -293,7 +299,7 @@
             🌱
           </div>
           <div class="text-left">
-            <span class="font-display font-extrabold text-base text-emerald-950 block leading-none">Mr. Green</span>
+            <span class="font-display font-extrabold text-base text-emerald-950 block leading-none whitespace-nowrap">Mr. Green</span>
             <span id="header-rank-mobile" class="text-[11px] font-bold text-emerald-600">🌱 Eco Sprout</span>
           </div>
         </button>
@@ -304,14 +310,15 @@
 
         <!-- Status Pills & Sound Toggle -->
         <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+          <div class="hidden min-[360px]:flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
             <span>🔥</span>
             <span id="header-streak">4d</span>
           </div>
-          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs">
+          <button type="button" onclick="switchTab('shop')" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs">
+            <span class="sr-only">Open the Avatar Shop with</span>
             <span>✨</span>
-            <span id="header-points">120 pts</span>
-          </div>
+            <span id="header-points" class="whitespace-nowrap">120 pts</span>
+          </button>
           <button onclick="toggleSound()" id="header-sound-btn" title="Toggle Sound Effects" class="lg:hidden p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200/70 cursor-pointer">
             🔊
           </button>
@@ -381,7 +388,7 @@
             <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-2xs text-center">
               <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-1 text-lg">✨</div>
               <span id="dash-points-count" class="text-xl font-black text-slate-800 block">120</span>
-              <span class="text-[11px] font-semibold text-slate-500">Eco Points</span>
+              <span class="text-[11px] font-semibold text-slate-500">Points to Spend</span>
             </div>
             <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-2xs text-center">
               <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-1 text-lg">🏆</div>
@@ -471,6 +478,15 @@
               </button>
             </div>
           </div>
+
+          <button type="button" onclick="switchTab('shop')" class="group flex w-full items-center gap-4 rounded-3xl border border-emerald-200 bg-emerald-50 p-4 text-left hover:bg-emerald-100 transition-colors">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-900 text-xl" aria-hidden="true">🛍️</span>
+            <span class="flex-1">
+              <span class="block font-extrabold text-emerald-950">Visit the Avatar Shop</span>
+              <span class="block text-xs text-emerald-800 mt-1">Spend your Eco Points on hats and shirts for your avatar.</span>
+            </span>
+            <span class="font-bold text-emerald-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">➔</span>
+          </button>
 
           <!-- Recent Activity Feed -->
           <div class="bg-white rounded-3xl border border-emerald-100 p-4 sm:p-5 shadow-2xs">
@@ -890,12 +906,61 @@
           </div>
         </div>
 
+        <section id="view-shop" class="view-section outfit-shop hidden" aria-labelledby="shop-title">
+          <div class="outfit-hero">
+            <div class="outfit-intro">
+              <p class="outfit-kicker"><span aria-hidden="true">✦</span> MR. GREEN GOODS</p>
+              <h1 id="shop-title">The Eco<br />Outfitter<span>.</span></h1>
+              <p>Give your avocado-green bot a new look. Try on gear, then unlock your favorites with Eco Points.</p>
+              <div class="outfit-wallet">
+                <span aria-hidden="true">✦</span>
+                <div><strong id="shop-balance">—</strong><small>Eco Points to spend</small></div>
+              </div>
+            </div>
+            <div class="outfit-stage">
+              <div class="outfit-stage-label"><span aria-hidden="true"></span><span id="shop-stage-label">YOUR AVATAR</span></div>
+              <div id="shop-avatar" class="outfit-avatar" role="img" aria-label="Your GreenBot avatar"></div>
+              <div class="outfit-stage-caption">
+                <span id="shop-avatar-caption" aria-live="polite">Starter look</span>
+                <button type="button" id="shop-clear-preview" hidden>Reset preview</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="outfit-catalog">
+            <div class="outfit-catalog-top">
+              <div><p class="outfit-kicker">THE COLLECTION</p><h2>Find your fit</h2></div>
+              <div class="outfit-filters" aria-label="Filter outfits" role="group">
+                <button type="button" data-shop-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-shop-filter="hat" aria-pressed="false">Hats</button>
+                <button type="button" data-shop-filter="shirt" aria-pressed="false">Shirts</button>
+                <button type="button" data-shop-filter="owned" aria-pressed="false">My closet</button>
+              </div>
+            </div>
+            <div class="outfit-notice">
+              <p id="shop-status" role="status">Connecting to your closet…</p>
+              <button type="button" id="shop-retry" hidden>Reconnect</button>
+            </div>
+            <div id="shop-grid" class="outfit-grid"></div>
+            <div id="shop-empty" class="outfit-empty" hidden>
+              <strong>Your closet is waiting.</strong>
+              <p>Unlock your first hat or shirt to find it here.</p>
+              <button type="button" id="shop-browse">Browse all gear</button>
+            </div>
+          </div>
+
+          <div class="outfit-footer">
+            <p>Shopping doesn’t change your Eco Rank. Your outfit is saved for this browser.</p>
+            <button type="button" onclick="switchTab('quiz')">Earn points in a quiz <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
       </main>
     </div>
 
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-emerald-100 px-2 py-2 shadow-[0_-8px_24px_rgba(6,78,59,0.06)]">
-      <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+      <div class="grid grid-cols-6 gap-1 max-w-lg mx-auto">
         <button data-nav="home" onclick="switchTab('home')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
           <span class="text-lg leading-none mb-1">🏡</span>
           <span class="text-[11px] font-bold">Home</span>
@@ -906,7 +971,7 @@
         </button>
         <button data-nav="chat" onclick="switchTab('chat')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
           <span class="text-lg leading-none mb-1">🤖</span>
-          <span class="text-[11px] font-bold">Mr. Green</span>
+          <span class="text-[11px] font-bold">Chat</span>
         </button>
         <button data-nav="game" onclick="switchTab('game')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
           <span class="text-lg leading-none mb-1">🎮</span>
@@ -915,6 +980,10 @@
         <button data-nav="quiz" onclick="switchTab('quiz')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
           <span class="text-lg leading-none mb-1">🧠</span>
           <span class="text-[11px] font-bold">Quiz</span>
+        </button>
+        <button data-nav="shop" onclick="switchTab('shop')" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all cursor-pointer">
+          <span class="text-lg leading-none mb-1" aria-hidden="true">🛍️</span>
+          <span class="text-[11px] font-bold">Shop</span>
         </button>
       </div>
     </nav>
@@ -928,6 +997,7 @@
     // 1. PERSISTENT STATE & SOUND SYNTHESIZER (WEB AUDIO API)
     // ========================================================================
     const STORAGE_KEY = "mr_green_eco_state_v1";
+    let avatarShop;
     let appState = {
       ecoPoints: 120,
       itemsScanned: 0,
@@ -945,6 +1015,7 @@
         appState = { ...appState, ...JSON.parse(saved) };
       }
     } catch (e) { /* Ignore storage restrictions */ }
+    if (!Number.isSafeInteger(appState.ecoPoints) || appState.ecoPoints < 0) appState.ecoPoints = 120;
 
     function saveState() {
       try {
@@ -1019,6 +1090,7 @@
       appState.activities.unshift({ text: reason, pts: `+${pts} pts` });
       if (appState.activities.length > 6) appState.activities.pop();
       saveState();
+      avatarShop?.pointsEarned();
       playSound('success');
 
       const banner = document.getElementById('toast-banner');
@@ -1031,11 +1103,12 @@
 
     function updateGlobalUI() {
       const rank = getRankData(appState.ecoPoints);
-      document.getElementById('header-points').textContent = `${appState.ecoPoints} pts`;
+      const balance = avatarShop?.balance() ?? appState.ecoPoints;
+      document.getElementById('header-points').textContent = `${balance} pts`;
       document.getElementById('header-streak').textContent = `${appState.streak}d`;
       document.getElementById('header-rank-mobile').textContent = `${rank.icon} ${rank.title}`;
       document.getElementById('sidebar-rank').textContent = `${rank.icon} ${rank.title}`;
-      document.getElementById('sidebar-pts').textContent = `${appState.ecoPoints} pts`;
+      document.getElementById('sidebar-pts').textContent = `${balance} pts`;
       document.getElementById('sidebar-highscore').textContent = appState.highScore;
 
       const soundLabel = appState.soundEnabled ? "🔊 ON" : "🔇 OFF";
@@ -1049,7 +1122,7 @@
         : "Max Rank Achieved!";
       document.getElementById('dash-rank-bar').style.width = `${Math.min(100, Math.max(5, rank.pct))}%`;
       document.getElementById('dash-scans-count').textContent = appState.itemsScanned;
-      document.getElementById('dash-points-count').textContent = appState.ecoPoints;
+      document.getElementById('dash-points-count').textContent = balance;
       document.getElementById('dash-highscore-count').textContent = appState.highScore;
       document.getElementById('game-best-badge').textContent = appState.highScore;
 
@@ -1078,7 +1151,8 @@
       scanner: "AI Waste Scanner",
       chat: "Mr. Green AI Assistant",
       game: "Bin Blitz Arcade",
-      quiz: "Eco IQ Challenge"
+      quiz: "Eco IQ Challenge",
+      shop: "Avatar Shop"
     };
 
     function switchTab(tabId) {
@@ -1091,6 +1165,7 @@
       }
       if (tabId !== 'quiz') clearInterval(quizTimerId);
 
+      const shopWasOpen = !document.getElementById('view-shop').classList.contains('hidden');
       document.querySelectorAll('.view-section').forEach((el) => {
         el.classList.add('hidden');
         el.classList.remove('flex');
@@ -1100,6 +1175,8 @@
       target.classList.remove('hidden');
       if (tabId === 'chat') target.classList.add('flex');
       if (tabId === 'quiz') startQuizTimer();
+      if (tabId === 'shop' || shopWasOpen) window.scrollTo(0, 0);
+      if (tabId === 'shop') avatarShop?.open();
 
       document.getElementById('desktop-page-title').textContent = PAGE_TITLES[tabId] || "Mr. Green";
 
@@ -2245,9 +2322,26 @@
     // Initialize Application on Load
     window.addEventListener('DOMContentLoaded', () => {
       updateGlobalUI();
-      const view = new URLSearchParams(window.location.search).get('view');
-      if (view === 'game') document.getElementById('intro-splash').classList.add('hidden');
-      switchTab(view === 'chat' || view === 'game' ? view : 'home');
+      const view = /^\/shop\/?$/.test(window.location.pathname) ? 'shop' : new URLSearchParams(window.location.search).get('view');
+      if (view === 'game' || view === 'shop') document.getElementById('intro-splash').classList.add('hidden');
+      switchTab(['chat', 'game', 'shop'].includes(view) ? view : 'home');
+      if (view !== 'shop') avatarShop?.restore();
+    });
+  </script>
+  <script type="module">
+    import { createAvatarShop } from '/avatar-shop.mjs';
+
+    avatarShop = createAvatarShop({
+      getPoints: () => appState.ecoPoints,
+      onWalletChange(profile) {
+        if (profile?.earnedPoints > appState.ecoPoints) {
+          appState.ecoPoints = profile.earnedPoints;
+          saveState();
+        } else {
+          updateGlobalUI();
+        }
+      },
+      playSound,
     });
   </script>
 </body>
