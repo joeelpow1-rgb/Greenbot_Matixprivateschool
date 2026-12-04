@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { avatarWallets } from '../../db/schema.ts';
 import { avatarCatalog, avatarSlots } from '../../public/avatar-catalog.mjs';
 import { MAX_POINTS } from '../../public/progress-state.mjs';
+import { HISTORY_REQUEST_BYTES, mergeWasteHistory } from '../../public/waste-history.mjs';
 import { ACCOUNT_HEADER, isUuid, readCookie, verifyAccount } from './account-identity.mjs';
 import { getDatabase as openDatabase } from './database.mjs';
 
@@ -18,6 +19,7 @@ export const profileFields = {
   cape: avatarWallets.cape,
   booster: avatarWallets.booster,
 };
+const guestProfileFields = { ...profileFields, wasteHistory: sql`${avatarWallets.progress}->'wasteHistory'` };
 
 export function getGuestSession(request) {
   const id = readCookie(request, COOKIE_NAME);
@@ -38,6 +40,7 @@ export async function handleAvatarShop(request, { json, readJson, getDatabase = 
   let item;
   let slot;
   let earnedPoints;
+  let wasteHistory = [];
   if (request.method === 'POST') {
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin) return json({ error: 'Open the shop from Mr. Green.' }, 403);
@@ -47,12 +50,13 @@ export async function handleAvatarShop(request, { json, readJson, getDatabase = 
 
     let body;
     try {
-      body = await readJson(request, 1024);
+      body = await readJson(request, HISTORY_REQUEST_BYTES);
     } catch (error) {
       return json({ error: 'Invalid shop request.' }, error instanceof RangeError ? 413 : 400);
     }
     action = body?.action;
     earnedPoints = body?.earnedPoints;
+    if (!accountRequest && action === 'sync') wasteHistory = mergeWasteHistory([], body?.wasteHistory);
     item = avatarCatalog.find(({ id }) => id === body?.itemId);
     slot = body?.slot;
     if (!accountRequest && (action === 'sync' || action === 'buy') &&
@@ -74,17 +78,31 @@ export async function handleAvatarShop(request, { json, readJson, getDatabase = 
     const db = getDatabase();
     const forSession = account ? eq(avatarWallets.accountId, account)
       : and(eq(avatarWallets.id, session), isNull(avatarWallets.accountId));
-    const findProfile = async () => (await db.select(profileFields).from(avatarWallets).where(forSession))[0] ?? null;
+    const fields = account ? profileFields : guestProfileFields;
+    const findProfile = async () => (await db.select(fields).from(avatarWallets).where(forSession))[0] ?? null;
 
     if (request.method === 'GET' || (account && action === 'sync')) return json({ profile: await findProfile() });
 
     if (action === 'sync') {
-      const [existing] = session ? await db.update(avatarWallets)
-        .set({ earnedPoints: sql`greatest(${avatarWallets.earnedPoints}, ${earnedPoints})` })
-        .where(forSession).returning(profileFields) : [];
-      if (existing) return json({ profile: existing }, 200, { 'Set-Cookie': profileCookie(request, session) });
-      const id = randomUUID();
-      const [profile] = await db.insert(avatarWallets).values({ id, earnedPoints }).returning(profileFields);
+      const { id, profile } = await db.transaction(async (tx) => {
+        if (session) {
+          const [wallet] = await tx.select({ progress: avatarWallets.progress }).from(avatarWallets).where(forSession).for('update');
+          if (wallet) {
+            const [profile] = await tx.update(avatarWallets).set({
+              earnedPoints: sql`greatest(${avatarWallets.earnedPoints}, ${earnedPoints})`,
+              ...(wasteHistory.length && { progress: {
+                ...wallet.progress, wasteHistory: mergeWasteHistory(wallet.progress?.wasteHistory, wasteHistory),
+              } }),
+            }).where(forSession).returning(guestProfileFields);
+            return { id: session, profile };
+          }
+        }
+        const id = randomUUID();
+        const [profile] = await tx.insert(avatarWallets).values({
+          id, earnedPoints, ...(wasteHistory.length && { progress: { wasteHistory } }),
+        }).returning(guestProfileFields);
+        return { id, profile };
+      });
       return json({ profile }, 200, { 'Set-Cookie': profileCookie(request, id) });
     }
 

@@ -69,7 +69,7 @@ function drawAvatar({ hat, shirt, glasses, coat, cape, booster }) {
   </svg>`;
 }
 
-export function createAvatarShop({ getPoints, onWalletChange, playSound, getAccountId, syncProgress }) {
+export function createAvatarShop({ getPoints, getWasteHistory, onWalletChange, onHistorySync, playSound, getAccountId, syncProgress }) {
   const section = document.getElementById('view-shop');
   const grid = document.getElementById('shop-grid');
   const notice = document.getElementById('shop-status');
@@ -188,8 +188,9 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
     pending = true;
     if (item || unavailable) message = '';
     render();
+    const accountId = getAccountId();
+    const checkingHistory = !accountId && ['sync', 'restore'].includes(action);
     try {
-      const accountId = getAccountId();
       if (accountId && action === 'buy' && !await syncProgress()) throw new Error();
       const requestProfile = () => fetch('/api/avatar-shop', {
         headers: {
@@ -198,7 +199,10 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
         },
         ...(action !== 'restore' && {
           method: 'POST',
-          body: JSON.stringify({ action, itemId: item?.id, slot: item?.slot, earnedPoints: earned() }),
+          body: JSON.stringify({
+            action, itemId: item?.id, slot: item?.slot, earnedPoints: earned(),
+            ...(checkingHistory && { wasteHistory: getWasteHistory() }),
+          }),
         }),
         signal: AbortSignal.timeout(10_000),
       });
@@ -233,6 +237,7 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
         syncQueued = false;
         run('sync');
       }
+      if (checkingHistory) onHistorySync(unavailable);
     }
   }
 
@@ -260,19 +265,23 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') run(isOpen() ? 'sync' : 'restore');
   });
+  window.addEventListener('online', () => {
+    if (!getAccountId() && getWasteHistory().length) run('sync');
+  });
   render();
 
   return {
     activeBooster,
     balance,
     open: () => run('sync'),
+    syncHistory: () => run('sync'),
     start(savedProfile) {
       ready = true;
       if (savedProfile) {
         profile = savedProfile;
         onWalletChange(profile);
         render();
-      } else run(isOpen() ? 'sync' : 'restore');
+      } else run(isOpen() || getWasteHistory().length ? 'sync' : 'restore');
     },
     refresh: render,
     pointsEarned: () => {
