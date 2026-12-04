@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
 import { avatarWallets, progressEvents } from '../../db/schema.ts';
+import { getBooster } from '../../public/avatar-catalog.mjs';
 import { applyProgressEvent, MAX_POINTS, startingProgress } from '../../public/progress-state.mjs';
 import { isUuid, verifyAccount } from './account-identity.mjs';
 import { getGuestSession, profileCookie, profileFields } from './avatar-shop.mjs';
@@ -30,7 +31,10 @@ function parseEvents(value) {
     if (typeof event.soundEnabled === 'boolean') return { id, soundEnabled: event.soundEnabled };
     if (counter(event.points, -1) < 1 || ![0, 1].includes(event.scans) ||
         counter(event.highScore, -1) < 0 || typeof event.reason !== 'string' || !event.reason.trim()) throw new SyntaxError();
-    return { id, points: event.points, scans: event.scans, highScore: event.highScore, reason: event.reason.slice(0, 200) };
+    return {
+      id, points: event.points, scans: event.scans, highScore: event.highScore,
+      reason: event.reason.slice(0, 200), booster: getBooster(event.booster)?.id,
+    };
   });
 }
 
@@ -59,7 +63,7 @@ async function openProgress(db, account, session, guestState) {
 async function saveProgress(db, account, events) {
   const forAccount = eq(avatarWallets.accountId, account);
   return db.transaction(async (tx) => {
-    const [wallet] = await tx.select({ id: avatarWallets.id, progress: avatarWallets.progress })
+    const [wallet] = await tx.select({ id: avatarWallets.id, ownedItems: avatarWallets.ownedItems, progress: avatarWallets.progress })
       .from(avatarWallets).where(forAccount).for('update');
     if (!wallet) return null;
     if (!events.length) return wallet.progress;
@@ -67,7 +71,11 @@ async function saveProgress(db, account, events) {
     const inserted = await tx.insert(progressEvents).values(events.map((event) => ({ walletId: wallet.id, eventId: event.id })))
       .onConflictDoNothing().returning({ id: progressEvents.eventId });
     const insertedIds = new Set(inserted.map(({ id }) => id));
-    const progress = events.reduce((state, event) => insertedIds.delete(event.id) ? applyProgressEvent(state, event) : state, wallet.progress);
+    const ownedItems = new Set(wallet.ownedItems);
+    const progress = events.reduce((state, event) => {
+      if (!insertedIds.delete(event.id)) return state;
+      return applyProgressEvent(state, { ...event, booster: ownedItems.has(event.booster) ? event.booster : undefined });
+    }, wallet.progress);
     await tx.update(avatarWallets).set({ earnedPoints: progress.ecoPoints, progress }).where(forAccount);
     return progress;
   });

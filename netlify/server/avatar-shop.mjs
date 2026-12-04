@@ -16,6 +16,7 @@ export const profileFields = {
   glasses: avatarWallets.glasses,
   coat: avatarWallets.coat,
   cape: avatarWallets.cape,
+  booster: avatarWallets.booster,
 };
 
 export function getGuestSession(request) {

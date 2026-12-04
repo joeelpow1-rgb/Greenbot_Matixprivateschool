@@ -64,6 +64,8 @@
 
 .outfit-wallet strong { display: block; font: 800 1.25rem/1.1 var(--outfit-title); }
 .outfit-wallet small { display: block; color: var(--outfit-dim); font-size: .67rem; font-weight: 800; }
+.outfit-boost-status { margin-top: .65rem; color: var(--outfit-dim); font-size: .74rem; font-weight: 800; }
+.outfit-boost-status[data-active='true'] { color: #344786; }
 
 .outfit-stage {
   position: relative;
@@ -133,6 +135,25 @@
 .outfit-fruit-feature button { min-height: 2.35rem; border-radius: .7rem; padding: .4rem .7rem; background: #f3d68b; color: #273f34; font-size: .73rem; font-weight: 800; }
 .outfit-fruit-feature button:hover { background: #ffebac; }
 .outfit-fruit-feature button:focus-visible { outline-color: #ffebac; }
+.outfit-booster-feature {
+  border-color: #3c5472;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, #b9d2ff0d 10px 11px), #19263e;
+}
+.outfit-booster-feature > div { flex: 1 1 12rem; }
+.outfit-booster-feature .outfit-kicker { color: #dffa9b; }
+.outfit-booster-feature button { background: #dffa9b; color: #19263e; }
+.outfit-booster-feature button:hover { background: #eeffc2; }
+.outfit-boost-mark {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 2.5rem;
+  border: 1px solid #607992;
+  border-radius: .65rem;
+  background: #2a3c57;
+  color: #dffa9b;
+  font: 800 1.25rem/1 var(--outfit-title);
+}
 .outfit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .outfit-card { min-width: 0; overflow: hidden; border: 1px solid var(--outfit-line); border-radius: 1.15rem; background: #fff; box-shadow: 0 2px 0 #e7efe6; }
 .outfit-swatch {
@@ -163,6 +184,9 @@
 .outfit-swatch[data-color='pine'] { --swatch: #dbebe0; }
 .outfit-swatch[data-color='scarlet'] { --swatch: #f7ddd1; }
 .outfit-swatch[data-color='midnight'] { --swatch: #e6e1f0; }
+.outfit-swatch[data-color='cobalt'] { --swatch: #d9e7f7; }
+.outfit-swatch[data-color='ultraviolet'] { --swatch: #e8e0fa; }
+.outfit-swatch[data-color='copper'] { --swatch: #f2dece; }
 .outfit-swatch svg { width: 100%; max-width: 7rem; height: 4.5rem; filter: drop-shadow(0 3px 0 #18372b25); transition: transform .18s ease; }
 .outfit-card:hover svg { transform: translateY(-3px) rotate(-3deg); }
 .outfit-swatch span { position: absolute; top: .38rem; right: .38rem; border-radius: 999px; background: #fcfff3; padding: .17rem .42rem; color: var(--outfit-ink); font-size: .6rem; font-weight: 800; }
@@ -175,6 +199,8 @@
 .outfit-card-meta [data-rarity='Mythic'] { background: #eae0f1; color: #5c3e73; }
 .outfit-card-meta span:last-child { color: #775017; white-space: nowrap; }
 .outfit-card h3 { margin: .25rem 0 .6rem; font: 800 clamp(.82rem, 2vw, .97rem)/1.25 var(--outfit-title); }
+.outfit-card-boost { margin: -.3rem 0 .55rem; color: #344786; font-size: .71rem; font-weight: 700; }
+.outfit-card-boost strong { font-size: .85rem; }
 .outfit-card-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; align-items: stretch; }
 .outfit-card-actions button { min-height: 2.25rem; border-radius: .65rem; padding: .18rem .4rem; font-size: .69rem; font-weight: 800; line-height: 1.2; }
 .outfit-action { background: #196a4d; color: #fff; }

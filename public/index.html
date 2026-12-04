@@ -498,7 +498,7 @@
             <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-900 text-xl" aria-hidden="true">🛍️</span>
             <span class="flex-1">
               <span class="block font-extrabold text-emerald-950">Visit the Avatar Shop</span>
-              <span class="block text-xs text-emerald-800 mt-1">Spend your Eco Points on hats and shirts for your avatar.</span>
+              <span class="block text-xs text-emerald-800 mt-1">Unlock avatar gear and rare boosters that multiply your Eco Points.</span>
             </span>
             <span class="font-bold text-emerald-700 group-hover:translate-x-1 transition-transform" aria-hidden="true">➔</span>
           </button>
@@ -830,7 +830,7 @@
             <div class="space-y-1">
               <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">Pick a round</p>
               <h2 class="font-display text-2xl font-extrabold text-emerald-950">Eco IQ Challenge</h2>
-              <p class="text-sm text-slate-600">Earn 15 Eco Points per correct answer.</p>
+              <p class="text-sm text-slate-600">Base reward: 15 Eco Points per correct answer.</p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2.5">
               <button id="quiz-generate-btn" type="button" onclick="generateQuiz()" class="rounded-2xl bg-emerald-700 hover:bg-emerald-600 px-5 py-3 text-sm font-extrabold text-white cursor-pointer disabled:opacity-60 disabled:cursor-wait">
@@ -931,6 +931,7 @@
                 <span aria-hidden="true">✦</span>
                 <div><strong id="shop-balance">—</strong><small>Eco Points to spend</small></div>
               </div>
+              <p id="shop-boost-status" class="outfit-boost-status" aria-live="polite">1× · No booster equipped</p>
             </div>
             <div class="outfit-stage">
               <div class="outfit-stage-label"><span aria-hidden="true"></span><span id="shop-stage-label">YOUR AVATAR</span></div>
@@ -954,12 +955,22 @@
                 <button type="button" data-shop-filter="cape" aria-pressed="false">Capes</button>
                 <button type="button" data-shop-filter="f1" aria-pressed="false">F1 Shirts</button>
                 <button type="button" data-shop-filter="fruit" aria-pressed="false">Fruit Hats</button>
+                <button type="button" data-shop-filter="booster" aria-pressed="false">Boosters</button>
                 <button type="button" data-shop-filter="owned" aria-pressed="false">My closet</button>
               </div>
             </div>
             <div class="outfit-notice">
               <p id="shop-status" role="status">Connecting to your closet…</p>
               <button type="button" id="shop-retry" hidden>Reconnect</button>
+            </div>
+            <div id="shop-booster-feature" class="outfit-fruit-feature outfit-booster-feature">
+              <span class="outfit-boost-mark" aria-hidden="true">×3</span>
+              <div>
+                <p class="outfit-kicker">LATE-GAME COLLECTION</p>
+                <h3>Arcade Boosters</h3>
+                <p>Equip one collectible at a time to multiply the Eco Points you earn. Previews don’t activate boosts.</p>
+              </div>
+              <button type="button" id="shop-browse-boosters">Browse boosters <span aria-hidden="true">→</span></button>
             </div>
             <div id="shop-fruit-feature" class="outfit-fruit-feature">
               <div>
@@ -1027,6 +1038,7 @@
     const STORAGE_KEY = "mr_green_eco_state_v1";
     let avatarShop;
     let accountProgress;
+    let awardEcoPoints;
     let appState = {
       ecoPoints: 120,
       itemsScanned: 0,
@@ -1117,24 +1129,6 @@
       if (pts >= 500)  return { title: "Earth Hero", icon: "🦸", next: 1000, pct: ((pts - 500) / 500) * 100 };
       if (pts >= 250)  return { title: "Green Ranger", icon: "🌿", next: 500, pct: ((pts - 250) / 250) * 100 };
       return { title: "Eco Sprout", icon: "🌱", next: 250, pct: (pts / 250) * 100 };
-    }
-
-    function awardEcoPoints(pts, reason, { scans = 0, highScore = 0 } = {}) {
-      appState.ecoPoints = Math.min(1_000_000_000, appState.ecoPoints + pts);
-      appState.itemsScanned = Math.min(1_000_000_000, appState.itemsScanned + scans);
-      appState.highScore = Math.max(appState.highScore, highScore);
-      appState.activities.unshift({ text: reason, pts: `+${pts} pts` });
-      if (appState.activities.length > 6) appState.activities.pop();
-      saveState({ points: pts, reason, scans, highScore });
-      avatarShop?.pointsEarned();
-      playSound('success');
-
-      const banner = document.getElementById('toast-banner');
-      document.getElementById('toast-pts').textContent = `+${pts}`;
-      document.getElementById('toast-msg').textContent = reason;
-      banner.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
     }
 
     function updateGlobalUI() {
@@ -1853,10 +1847,10 @@
       document.getElementById('game-active-arena').classList.add('hidden');
       document.getElementById('game-over-screen').classList.remove('hidden');
 
-      const ptsEarned = Math.max(10, Math.round(gameScore / 5));
+      const baseReward = Math.max(10, Math.round(gameScore / 5));
+      const ptsEarned = awardEcoPoints(baseReward, `Bin Blitz Score: ${gameScore}`, { highScore: gameScore });
       document.getElementById('game-final-score').textContent = `Final Score: ${gameScore}`;
       document.getElementById('game-earned-pts').textContent = `+${ptsEarned} Eco Points Earned!`;
-      awardEcoPoints(ptsEarned, `Bin Blitz Score: ${gameScore}`, { highScore: gameScore });
     }
 
     function sortActiveFallingItem(selectedBin) {
@@ -2256,7 +2250,7 @@
         document.getElementById('quiz-active-container').classList.add('hidden');
         document.getElementById('quiz-results-container').classList.remove('hidden');
 
-        const reward = quizScore * 15;
+        const reward = quizScore > 0 ? awardEcoPoints(quizScore * 15, `Eco IQ Quiz: ${quizScore}/${quizRound.length}`) : 0;
         document.getElementById('quiz-final-score').textContent = `${quizScore} / ${quizRound.length} Correct!`;
         document.getElementById('quiz-final-reward').textContent = `+${reward} Eco Points`;
         document.getElementById('quiz-final-message').textContent =
@@ -2265,10 +2259,6 @@
             : quizScore / quizRound.length >= 0.5
             ? "Nice work! Try another round to put more eco knowledge to the test. 🌱"
             : "Great warm-up! Try another round to build your eco knowledge. 💪";
-
-        if (reward > 0) {
-          awardEcoPoints(reward, `Eco IQ Quiz: ${quizScore}/${quizRound.length}`);
-        }
       }
     }
 
@@ -2365,6 +2355,25 @@
   <script type="module">
     import { createAccountProgress } from '/account-progress.mjs';
     import { createAvatarShop } from '/avatar-shop.mjs';
+    import { applyProgressEvent, pointsForReward } from '/progress-state.mjs';
+
+    awardEcoPoints = (basePoints, reason, { scans = 0, highScore = 0 } = {}) => {
+      const booster = avatarShop?.activeBooster();
+      const event = { points: basePoints, reason, scans, highScore, booster: booster?.id };
+      const points = pointsForReward(appState, event);
+      appState = applyProgressEvent(appState, event);
+      saveState(event);
+      avatarShop?.pointsEarned();
+      playSound('success');
+
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-pts').textContent = `+${points}`;
+      document.getElementById('toast-msg').textContent = booster ? `${reason} · ${booster.multiplier}× boost` : reason;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+      return points;
+    };
 
     accountProgress = createAccountProgress({
       getGuestProgress: () => appState,

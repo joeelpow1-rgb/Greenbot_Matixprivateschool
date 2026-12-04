@@ -1,5 +1,6 @@
-import { avatarCatalog, avatarSlots } from './avatar-catalog.mjs';
+import { avatarCatalog, avatarSlots, getBooster } from './avatar-catalog.mjs';
 import { drawCape, drawCapeClasps, drawCoat, drawGlasses } from './avatar-accessories.mjs';
+import { drawBooster } from './avatar-boosters.mjs';
 import { fruitHats } from './avatar-fruit-hats.mjs';
 import { f1Shirts } from './avatar-f1-shirts.mjs';
 
@@ -39,9 +40,10 @@ const swatches = {
   glasses: [drawGlasses, '68 89 98 43'],
   coat: [drawCoat, '56 139 122 78'],
   cape: [drawCape, '40 142 174 94'],
+  booster: [drawBooster, '0 0 80 66'],
 };
 
-function drawAvatar({ hat, shirt, glasses, coat, cape }) {
+function drawAvatar({ hat, shirt, glasses, coat, cape, booster }) {
   return `<svg viewBox="0 12 234 232" aria-hidden="true">
     <ellipse cx="117" cy="222" rx="67" ry="11" fill="#235445" opacity=".16"/>
     ${drawCape(cape)}
@@ -63,6 +65,7 @@ function drawAvatar({ hat, shirt, glasses, coat, cape }) {
     </g>
     ${drawGlasses(glasses)}
     ${drawHat(hat)}
+    ${booster ? `<g transform="translate(170 104) scale(.68)">${drawBooster(booster)}</g>` : ''}
   </svg>`;
 }
 
@@ -75,6 +78,9 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   const clearPreview = document.getElementById('shop-clear-preview');
   const fruitFeature = document.getElementById('shop-fruit-feature');
   const browseFruit = document.getElementById('shop-browse-fruit');
+  const boosterFeature = document.getElementById('shop-booster-feature');
+  const browseBoosters = document.getElementById('shop-browse-boosters');
+  const boostStatus = document.getElementById('shop-boost-status');
   const filters = [...section.querySelectorAll('[data-shop-filter]')];
   const catalog = new Map(avatarCatalog.map((item) => [item.id, item]));
   const number = new Intl.NumberFormat('en');
@@ -92,22 +98,26 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   const earned = () => Math.min(1_000_000_000, Math.max(getPoints(), profile?.earnedPoints ?? 0));
   const balance = () => earned() - (profile?.spentPoints ?? 0);
   const owns = (item) => profile?.ownedItems.includes(item.id) ?? false;
+  const activeBooster = () => getBooster(profile?.ownedItems.includes(profile.booster) ? profile.booster : undefined);
 
   const cards = avatarCatalog.map((item) => {
     const card = document.createElement('article');
     const [drawItem, viewBox] = swatches[item.slot];
+    const booster = getBooster(item.id);
+    const tryLabel = booster ? 'Preview' : 'Try on';
     card.className = 'outfit-card';
     card.innerHTML = `
       <div class="outfit-swatch" data-color="${item.color}"><svg viewBox="${viewBox}" aria-hidden="true">${drawItem(item.id)}</svg><span></span></div>
       <div class="outfit-card-body">
         <div class="outfit-card-meta"><span${item.rarity ? ` data-rarity="${item.rarity}"` : ''}>${item.rarity ?? item.slot}</span><span>✦ ${number.format(item.price)} pts</span></div>
         <h3>${item.name}</h3>
-        <div class="outfit-card-actions"><button type="button" class="outfit-action"></button><button type="button" class="outfit-try" aria-pressed="false">Try on</button></div>
+        ${booster ? `<p class="outfit-card-boost"><strong>${booster.multiplier}×</strong> Eco Points</p>` : ''}
+        <div class="outfit-card-actions"><button type="button" class="outfit-action"></button><button type="button" class="outfit-try" aria-pressed="false">${tryLabel}</button></div>
       </div>`;
     const action = card.querySelector('.outfit-action');
     const tryOn = card.querySelector('.outfit-try');
     const badge = card.querySelector('.outfit-swatch span');
-    tryOn.setAttribute('aria-label', `Try on ${item.name}`);
+    tryOn.setAttribute('aria-label', `${tryLabel} ${item.name}`);
     tryOn.addEventListener('click', () => {
       preview = preview === item ? null : item;
       playSound('pop');
@@ -138,13 +148,19 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
       document.getElementById('shop-avatar-caption').textContent = outfit;
       lastLook = look;
     }
-    document.getElementById('shop-stage-label').textContent = preview ? 'TRYING IT ON' : 'YOUR AVATAR';
+    document.getElementById('shop-stage-label').textContent = !preview ? 'YOUR AVATAR'
+      : preview.slot === 'booster' ? 'PREVIEWING BOOSTER' : 'TRYING IT ON';
     clearPreview.hidden = !preview;
     document.getElementById('shop-balance').textContent = profile ? number.format(balance()) : '—';
+    const booster = activeBooster();
+    boostStatus.dataset.active = Boolean(booster);
+    boostStatus.textContent = booster ? `${booster.multiplier}× active · ${booster.name}` : '1× · No booster equipped';
     notice.textContent = message || (pending && !profile ? 'Connecting to your closet…' : '');
     retry.hidden = !unavailable || pending;
     fruitFeature.hidden = filter !== 'all' && filter !== 'fruit';
     browseFruit.hidden = filter === 'fruit';
+    boosterFeature.hidden = filter !== 'all' && filter !== 'booster';
+    browseBoosters.hidden = filter === 'booster';
 
     for (const { item, card, action, tryOn, badge } of cards) {
       const owned = owns(item);
@@ -225,6 +241,10 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
     setFilter('fruit');
     filters.find((button) => button.dataset.shopFilter === 'fruit').focus();
   });
+  browseBoosters.addEventListener('click', () => {
+    setFilter('booster');
+    filters.find((button) => button.dataset.shopFilter === 'booster').focus();
+  });
   document.getElementById('shop-browse').addEventListener('click', () => {
     setFilter('all');
     filters[0].focus();
@@ -243,6 +263,7 @@ export function createAvatarShop({ getPoints, onWalletChange, playSound, getAcco
   render();
 
   return {
+    activeBooster,
     balance,
     open: () => run('sync'),
     start(savedProfile) {

@@ -1,4 +1,16 @@
-export const avatarSlots = ['hat', 'shirt', 'glasses', 'coat', 'cape'];
+export const avatarSlots = ['hat', 'shirt', 'glasses', 'coat', 'cape', 'booster'];
+
+const boosters = [
+  { id: 'glock-9', name: 'Glock 9', color: 'cobalt', price: 4000, multiplier: 1.25, rarity: 'Rare' },
+  { id: 'mac-11', name: 'MAC-11', color: 'ultraviolet', price: 5500, multiplier: 1.5, rarity: 'Rare' },
+  { id: 'ak-47', name: 'AK-47', color: 'copper', price: 7000, multiplier: 1.75, rarity: 'Legendary' },
+  { id: 'minigun', name: 'Minigun', color: 'cobalt', price: 9500, multiplier: 2, rarity: 'Legendary' },
+  { id: 'stealth-bomber', name: 'Stealth Bomber', color: 'ultraviolet', price: 13000, multiplier: 2.5, rarity: 'Mythic' },
+  { id: 'nuclear-bomb', name: 'Nuclear Bomb', color: 'copper', price: 20000, multiplier: 3, rarity: 'Mythic' },
+].map((booster) => ({ ...booster, slot: 'booster' }));
+
+const boostersById = new Map(boosters.map((booster) => [booster.id, booster]));
+export const getBooster = (id) => boostersById.get(id);
 
 export const avatarCatalog = [
   { id: 'meta-wayfarer-glasses', slot: 'glasses', name: 'Ray-Ban Meta Wayfarer', color: 'smoke', price: 300 },
@@ -19,6 +31,7 @@ export const avatarCatalog = [
   { id: 'buddha-fruit-hat', slot: 'hat', name: 'Buddha Fruit Hat', color: 'gold', price: 3200, collection: 'fruit', rarity: 'Legendary' },
   { id: 'leopard-fruit-hat', slot: 'hat', name: 'Leopard Fruit Hat', color: 'amber', price: 4500, collection: 'fruit', rarity: 'Mythic' },
   { id: 'meme-fruit-hat', slot: 'hat', name: 'Meme Fruit Hat', color: 'jade', price: 6000, collection: 'fruit', rarity: 'Mythic' },
+  ...boosters,
   ...[
     ['alpine', 'Alpine'],
     ['aston-martin', 'Aston Martin'],
