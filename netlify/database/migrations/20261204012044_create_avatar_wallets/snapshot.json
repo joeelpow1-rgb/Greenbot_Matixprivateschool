@@ -1,0 +1,112 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "43c48acc-a1c4-498a-8e94-5476172cb2b1",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "avatar_wallets",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "avatar_wallets"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "earned_points",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "avatar_wallets"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "spent_points",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "avatar_wallets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "ARRAY[]",
+      "generated": null,
+      "identity": null,
+      "name": "owned_items",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "avatar_wallets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "hat",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "avatar_wallets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "shirt",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "avatar_wallets"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "avatar_wallets_pkey",
+      "schema": "public",
+      "table": "avatar_wallets",
+      "entityType": "pks"
+    },
+    {
+      "value": "\"spent_points\" >= 0 AND \"earned_points\" >= \"spent_points\"",
+      "name": "avatar_wallet_points_valid",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "avatar_wallets"
+    }
+  ],
+  "renames": []
+}

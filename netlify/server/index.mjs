@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { handleAvatarShop } from './avatar-shop.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -205,6 +206,7 @@ async function scanWaste(parts) {
 
 export default async function handler(request, context) {
   const path = new URL(request.url).pathname;
+  if (path === '/api/avatar-shop') return handleAvatarShop(request, { json, readJson });
   if (path !== '/api/chat' && path !== '/api/quiz' && path !== '/api/scan') return json({ error: 'Not found.' }, 404);
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405, { Allow: 'POST' });
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
